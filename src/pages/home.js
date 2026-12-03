@@ -184,8 +184,9 @@ function aboutMe() {
             <p class="eyebrow">About me</p>
             <h2 id="about-title">Hi, I&#8217;m <em>Laura.</em></h2>
           </div>
-          <p class="home-about-text">I&#8217;m a licensed esthetician in Tampa. I only sell products I use on my own clients. My goal is simple: help your skin get calm and clear, and stay that way.</p>
-          <a class="text-link home-about-link" href="/about">More about me <span aria-hidden="true">&#8594;</span></a>
+          <p class="home-about-text">I had acne for years, first as a teen and then as an adult. What finally worked was healing my skin, not attacking it. Now I&#8217;m a licensed esthetician in Tampa, and I help you do the same.</p>
+          <p class="home-about-quote">&#8220;Every skin is its own puzzle. <em>I love solving it.</em>&#8221;</p>
+          <a class="text-link home-about-link" href="/about#story">Read my story <span aria-hidden="true">&#8594;</span></a>
         </div>
       </div>
     </section>
