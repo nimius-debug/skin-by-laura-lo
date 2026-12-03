@@ -19,7 +19,7 @@ let response = await get(`/routines/${SLUG}`);
 assert.equal(response.status, 200);
 let body = await response.text();
 assert.match(body, /<meta property="og:title" content="Men All In One Bundle routine · Skin by Laura Lo" \/>/);
-assert.match(body, /<meta property="og:description" content="Real results without a 10-step routine\./);
+assert.match(body, /<meta property="og:description" content="Three steps\. That&#39;s it\./);
 assert.match(body, /<meta property="og:image" content="https:\/\/items-images-production\.s3\.us-west-2\.amazonaws\.com\/files\/cleanser\.jpg" \/>/,
   "the preview photo is the routine's first product");
 assert.match(body, /<meta name="twitter:card" content="summary_large_image" \/>/);

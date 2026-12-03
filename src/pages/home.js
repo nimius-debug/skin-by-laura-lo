@@ -1,12 +1,16 @@
 import { blackFridayHome } from "./black-friday.js";
 import { html } from "../html.js";
-import { productCard, marquee } from "./components.js";
-import { routineTile, routineDialog } from "./routineComponents.js";
+import { railCard } from "./components.js";
+import { routineTile, routineDialog, routineLeadImage } from "./routineComponents.js";
 import {
   BOOKING_URL, VIRTUAL_CONSULTATION_URL, SKIN_AUDIT_URL,
   STUDIO, HOURS, RATING, HERO_IMAGE, CLIENT_RESULTS,
 } from "../config.js";
 import { ROUTINES, resolveRoutine } from "../routines.js";
+
+// The homepage is built for a first-time visitor on a phone: what Laura
+// sells and what to buy first is on screen one, the story comes later.
+// Every line of copy is written at about a 5th-grade reading level.
 
 const REVIEWS = [
   { quote: "My skin has never been calmer. Laura actually explains what she's doing and why.", name: "Destinee G." },
@@ -15,240 +19,277 @@ const REVIEWS = [
 ];
 
 const SERVICES = [
-  {
-    title: "Korean-infused facials",
-    copy: "Layered, barrier-first treatments that calm inflammation and leave skin hydrated rather than stripped.",
-    note: "In-studio · Tampa",
-  },
-  {
-    title: "Acne guidance",
-    copy: "A real plan for congestion and breakouts, with product coaching between visits so progress holds.",
-    note: "In-person or virtual",
-  },
-  {
-    title: "Brows, lashes + wax",
-    copy: "Detailed shaping and finishing work, mapped to your features rather than a template.",
-    note: "Brow mapping available",
-  },
+  { title: "Korean facials", copy: "Gentle facials that calm your skin and give it water." },
+  { title: "Help for acne", copy: "A plan to clear breakouts. In person or online." },
+  { title: "Brows, lashes + wax", copy: "Shaped to fit your face." },
 ];
 
-/** One of two orbit slots. Each carries a complete, matched transformation. */
-function proofCard(slot, images) {
-  const image = images[slot] || images[0] || {};
+/** Shop-by-need buttons that don't open a routine. */
+const EXTRA_NEEDS = [
+  { label: "Sunscreen", href: "/shop?category=Sunscreen", category: "Sunscreen" },
+  { label: "Shop all", href: "/shop" },
+];
+
+const BEST_SELLER_COUNT = 8;
+
+/** "Open Monday and Friday, 10:00am – 5:00pm. Some weekends too." */
+function hoursSummary() {
+  const regular = HOURS.filter(([, time]) => !/closed|monthly/i.test(time));
+  const weekends = HOURS.some(([, time]) => /monthly/i.test(time));
+  if (!regular.length) return "";
+  const days = regular.map(([day]) => day);
+  const dayText = days.length > 1 ? `${days.slice(0, -1).join(", ")} and ${days[days.length - 1]}` : days[0];
+  return `Open ${dayText}, ${regular[0][1]}.${weekends ? " Some weekends too." : ""}`;
+}
+
+function needButtons(routines, products) {
+  const sunscreen = products.find((product) => product.available && product.category === "Sunscreen" && product.image);
+  const anyProduct = products.find((product) => product.available && product.image);
+  const extraImage = { Sunscreen: sunscreen?.image, "Shop all": anyProduct?.image };
   return html`
-    <figure class="hero-result" data-hero-result data-result-slot="${slot}">
-      <span class="hero-result-label hero-result-label-after">After</span>
-      <button type="button" class="hero-result-shot" data-result-open aria-haspopup="dialog" aria-controls="hero-result-viewer" aria-label="Enlarge before and after transformation">
-        ${image.src ? html`<img src="${image.src}" alt="${image.alt}" loading="lazy" />` : ""}
-      </button>
-      <span class="hero-result-label hero-result-label-before">Before</span>
-    </figure>
+    <div class="need-row" role="list">
+      ${routines.map((resolved) => html`
+        <button type="button" class="need-button" role="listitem" data-routine-open="${resolved.slug}"
+                aria-label="${resolved.need}: see the ${resolved.name} routine">
+          <span class="need-photo">${routineLeadImage(resolved) ? html`<img src="${routineLeadImage(resolved)}" alt="" loading="lazy" width="120" height="120" />` : ""}</span>
+          <span class="need-label">${resolved.need}</span>
+        </button>
+      `)}
+      ${EXTRA_NEEDS.map((need) => html`
+        <a class="need-button" role="listitem" href="${need.href}">
+          <span class="need-photo">${extraImage[need.label] ? html`<img src="${extraImage[need.label]}" alt="" loading="lazy" width="120" height="120" />` : ""}</span>
+          <span class="need-label">${need.label}</span>
+        </a>
+      `)}
+    </div>
   `;
 }
 
-export function homePage({ products, cfg, packages = [], notified = false }) {
-  const featured = products.slice(0, 4);
-  // Falls back to the first product until a cutout is supplied.
-  const heroSrc = HERO_IMAGE.src || featured[0]?.image || null;
-  const heroAlt = HERO_IMAGE.src ? HERO_IMAGE.alt : (featured[0]?.name || "");
-
-  // While Black Friday runs, the homepage opens with the deals instead of the
-  // everyday hero; everything below it stays the same.
-  const top = cfg.campaign
-    ? blackFridayHome({ phase: cfg.campaign, pkg: packages[0] || null, products, now: cfg.previewNow || null, notified })
-    : html`
-    <section class="hero section-shell">
-      <div>
-        <p class="eyebrow">Tampa esthetician · Virtual acne guidance</p>
-        <h1>Skin health, <em>made personal.</em></h1>
-        <p class="hero-lede">
-          Korean-infused facials and curated home care that calm inflammation,
-          strengthen your barrier, and bring your glow back.
-        </p>
-        <div class="button-row">
-          <a class="button button-dark" href="${BOOKING_URL}">Book your treatment <span aria-hidden="true">&#8599;</span></a>
-          <a class="text-link" href="/shop">Shop Laura&#8217;s shelf <span aria-hidden="true">&#8594;</span></a>
-        </div>
-        <p class="hero-proof">
-          <span class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
-          <span>${RATING.score} from ${RATING.count} Google reviews</span>
-        </p>
-      </div>
-      <div class="hero-visual">
-        <div class="hero-stage" data-hero-stage data-result-images="${JSON.stringify(CLIENT_RESULTS.images)}">
-          <div class="hero-layers" data-hero-layers>
-            <!-- the ring the subject stands in front of and breaks out of -->
-            <div class="hero-ring hero-ring-back" data-depth="-4"></div>
-            ${proofCard(0, CLIENT_RESULTS.images)}
-            ${proofCard(1, CLIENT_RESULTS.images)}
-            ${heroSrc
-              ? html`<img class="hero-subject" data-depth="6" src="${heroSrc}" alt="${heroAlt}"
-                       width="765" height="1318" fetchpriority="high" />`
-              : html`<div class="hero-subject hero-subject-empty" data-depth="6"><span>Your image here</span></div>`}
-            <div class="hero-plinth" data-depth="-1"></div>
-          </div>
-          <div class="hero-foreground" data-hero-foreground>
-            <div class="hero-ring hero-ring-front" data-depth="-4"></div>
-          </div>
-        </div>
-        <p class="hero-handwritten">${CLIENT_RESULTS.caption}</p>
-      </div>
-    </section>
-
-    <dialog id="hero-result-viewer" class="result-viewer" data-result-viewer aria-label="Before and after transformation">
-      <div class="result-viewer-content">
-        <button type="button" class="result-viewer-close" data-result-close autofocus aria-label="Close transformation">Close <span aria-hidden="true">&#215;</span></button>
-        <figure class="result-viewer-photo">
-          <span class="result-viewer-label">After</span>
-          <img data-result-viewer-image alt="" width="1080" height="1350" />
-          <span class="result-viewer-label">Before</span>
-        </figure>
-      </div>
-    </dialog>
-      ${marquee([
-        "Barrier-first care", "Korean-infused facials", "Real guidance", "Nationwide product delivery",
-      ])}
-    `;
-
+function hero(routines, products) {
   return html`
-    ${top}
-
-
-    <section class="approach section-shell" id="about">
-      <h2>The Laura Lo <em>approach</em></h2>
-      <div class="approach-copy">
-        <p>
-          We don&#8217;t chase quick fixes. We build resilient skin &#8212; the kind that
-          handles a stressful week, a change of season, or a missed night of sleep
-          without falling apart.
-        </p>
-        <p>
-          Every treatment starts with what your barrier can actually tolerate today,
-          not what a trend says it should. That means fewer actives at once, more
-          attention to how your skin responds, and a home routine you can genuinely keep up.
-        </p>
-        <a class="text-link" href="/about">More about Laura <span aria-hidden="true">&#8594;</span></a>
+    <section class="home-hero" data-home-hero>
+      <div class="home-hero-inner section-shell">
+        <div class="home-hero-copy">
+          <h1>Clear, calm skin <em>starts here.</em></h1>
+          <p class="home-hero-lede">Tell us your skin problem. Laura picks the products. Plus a free Skin Check with her.</p>
+        </div>
+        ${HERO_IMAGE.src ? html`
+          <img class="home-hero-photo" src="${HERO_IMAGE.src}" alt="${HERO_IMAGE.alt}"
+               width="765" height="1318" fetchpriority="high" />` : ""}
+        <div class="home-hero-actions">
+          <a class="button button-dark home-hero-main" href="#routines">Find my routine</a>
+          <p class="home-hero-sub">
+            <span><span class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span> ${RATING.score} from ${RATING.count} Google reviews</span>
+            <a href="${BOOKING_URL}">Book a facial</a>
+          </p>
+        </div>
       </div>
     </section>
+    ${routines.length ? html`
+      <section class="home-needs" aria-labelledby="needs-title">
+        <div class="section-shell">
+          <h2 class="home-label" id="needs-title">Shop by skin need</h2>
+          ${needButtons(routines, products)}
+        </div>
+      </section>
+    ` : ""}
+  `;
+}
 
-    <section class="services-block" id="services">
+function bestSellers(products) {
+  const picks = products.filter((product) => product.available).slice(0, BEST_SELLER_COUNT);
+  if (!picks.length) return "";
+  return html`
+    <section class="home-section home-best" aria-labelledby="best-title">
       <div class="section-shell">
-        <div class="section-heading split-heading">
-          <h2>Choose your <em>care</em></h2>
+        <div class="home-heading">
           <div>
-            <p>Treatments are booked through Square, the same place your appointment history already lives.</p>
-            <a class="text-link" href="/treatments">All treatments <span aria-hidden="true">&#8594;</span></a>
+            <h2 id="best-title">Best <em>sellers</em></h2>
+            <p>What Laura&#8217;s clients buy the most.</p>
+          </div>
+          <a class="text-link" href="/shop">See all</a>
+        </div>
+        <div class="home-rail" tabindex="0" aria-label="Best sellers, swipe for more">
+          ${picks.map((product) => railCard(product))}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function routinesSection(routines) {
+  if (!routines.length) return "";
+  return html`
+    <section class="home-section routines-section" id="routines" aria-labelledby="routines-title">
+      <div class="section-shell">
+        <div class="home-heading">
+          <div>
+            <h2 id="routines-title">Not sure what to buy? <em>Pick a routine.</em></h2>
+            <p>Each set has every step your skin needs. Buy it all in one tap.</p>
           </div>
         </div>
-        <div class="service-list">
-          ${SERVICES.map((service, index) => html`
-            <a class="service-row" href="${BOOKING_URL}">
-              <span class="service-number">0${index + 1}</span>
-              <h3>${service.title}</h3>
-              <p>${service.copy}</p>
-              <span class="service-note">${service.note}</span>
-              <span class="service-arrow" aria-hidden="true">&#8599;</span>
-            </a>
+        <div class="home-rail routines-rail" tabindex="0" aria-label="Routines, swipe for more">
+          ${routines.map((resolved) => routineTile(resolved))}
+        </div>
+      </div>
+      ${routines.map((resolved) => routineDialog(resolved))}
+    </section>
+  `;
+}
+
+function proof() {
+  return html`
+    <section class="home-proof" aria-labelledby="proof-title">
+      <div class="section-shell">
+        <div class="home-heading">
+          <div>
+            <p class="eyebrow">Real clients</p>
+            <h2 id="proof-title">Real <em>results.</em></h2>
+            <p>Top photo is after. Bottom photo is before. Swipe to see more.</p>
+          </div>
+          <a class="text-link" href="/gallery">See more results</a>
+        </div>
+        <div class="home-rail proof-rail" tabindex="0" aria-label="Client results, swipe for more">
+          ${CLIENT_RESULTS.images.map((image) => html`
+            <figure class="proof-card">
+              <img src="${image.src}" alt="${image.alt}" loading="lazy" width="1080" height="1350" />
+              ${image.label ? html`<figcaption>${image.label}</figcaption>` : ""}
+            </figure>
+          `)}
+        </div>
+        <div class="home-heading proof-reviews-heading">
+          <h3><span class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span> ${RATING.score} stars from ${RATING.count} clients on Google</h3>
+        </div>
+        <div class="home-rail review-rail" tabindex="0" aria-label="Client reviews, swipe for more">
+          ${REVIEWS.map((review) => html`
+            <blockquote class="review-card">
+              <p>&#8220;${review.quote}&#8221;</p>
+              <footer>${review.name}</footer>
+            </blockquote>
           `)}
         </div>
       </div>
     </section>
+  `;
+}
 
-    ${(() => {
-      // During Black Friday the routines sit with the deals, right after the package.
-      const resolvedRoutines = cfg.campaign ? [] : ROUTINES.map((routine) => resolveRoutine(routine, products))
-        .filter((resolved) => resolved.items.length);
-
-      return html`
-        ${resolvedRoutines.length ? html`<section class="routines-section section-shell" id="routines">
-          <div class="section-heading split-heading">
-            <h2>What does your skin <em>need right now?</em></h2>
-            <div>
-              <p>
-                No more guessing which products work together. Choose what you want for your
-                skin, and we&#8217;ll take it from there &#8212; each routine is curated to give
-                your skin the right combination of cleansing, treatment, hydration, nourishment,
-                and protection for its current needs.
-              </p>
-              <a class="text-link" href="/shop">Shop all products <span aria-hidden="true">&#8594;</span></a>
-            </div>
+function aboutMe() {
+  return html`
+    <section class="home-section home-about" id="about" aria-labelledby="about-title">
+      <div class="home-about-inner section-shell">
+        <img class="home-about-photo" src="/media/laura-about.webp"
+             alt="Laura Lo in her Tampa studio, holding two Mixi serums" width="672" height="840" loading="lazy" />
+        <div class="home-about-copy">
+          <div class="home-about-head">
+            <p class="eyebrow">About me</p>
+            <h2 id="about-title">Hi, I&#8217;m <em>Laura.</em></h2>
           </div>
-
-          <p class="routines-hint">Not sure where to start? <strong>Look at the bundles below</strong> &#8212; each one is a complete routine, built for a specific concern.</p>
-
-          <div class="routines-grid">
-            ${resolvedRoutines.map((resolved) => routineTile(resolved))}
-          </div>
-
-          ${resolvedRoutines.map((resolved) => routineDialog(resolved))}
-        </section>` : ""}
-
-        <section class="skin-audit-section section-shell">
-          <div class="skin-audit-card">
-            <div>
-              <p class="eyebrow">Free Skin Audit</p>
-              <h2>Already using a routine? <em>Make sure it&#8217;s working.</em></h2>
-              <p>
-                A quick, personalized check-in on what you&#8217;re using right now &#8212;
-                what&#8217;s working, what&#8217;s not, and what to adjust. Takes a few
-                minutes, no appointment needed.
-              </p>
-            </div>
-            <a class="button button-dark" href="${SKIN_AUDIT_URL}" target="_blank" rel="noopener">
-              Take the Skin Audit <span aria-hidden="true">&#8599;</span>
-            </a>
-          </div>
-        </section>
-      `;
-    })()}
-
-    <section class="results-callout">
-      <div class="results-inner section-shell">
-        <p class="eyebrow">Your skin can change</p>
-        <h2>Less guessing. <em>More glowing.</em></h2>
-        <p>Start with one honest conversation about what your skin actually needs.</p>
-        <a class="button button-light" href="${VIRTUAL_CONSULTATION_URL}">Start your skin journey <span aria-hidden="true">&#8599;</span></a>
-      </div>
-    </section>
-
-    <section class="reviews section-shell">
-      <div class="section-heading split-heading">
-        <h2>Client <em>love</em></h2>
-        <div class="rating-large">
-          <span>${RATING.score}</span>
-          <small>
-            <span class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span><br />
-            ${RATING.count} Google reviews
-          </small>
+          <p class="home-about-text">I&#8217;m a licensed esthetician in Tampa. I only sell products I use on my own clients. My goal is simple: help your skin get calm and clear, and stay that way.</p>
+          <a class="text-link home-about-link" href="/about">More about me <span aria-hidden="true">&#8594;</span></a>
         </div>
       </div>
-      <div class="review-grid">
-        ${REVIEWS.map((review) => html`
-          <blockquote>
-            <span class="quote-mark" aria-hidden="true">&#8220;</span>
-            <p>${review.quote}</p>
-            <footer>${review.name}</footer>
-          </blockquote>
-        `)}
+    </section>
+  `;
+}
+
+function skinCheck() {
+  return html`
+    <section class="home-section skin-audit-section">
+      <div class="section-shell">
+        <div class="skin-audit-card">
+          <div>
+            <p class="eyebrow">Free &#183; 5 minutes</p>
+            <h2>Already have products? <em>Ask Laura if they work.</em></h2>
+            <p>Tell Laura what you use now. She will tell you what to keep and what to stop. No visit needed.</p>
+          </div>
+          <a class="button button-dark" href="${SKIN_AUDIT_URL}" target="_blank" rel="noopener">
+            Get my free skin check <span aria-hidden="true">&#8599;</span>
+          </a>
+        </div>
       </div>
     </section>
+  `;
+}
 
-    <section class="visit section-shell">
-      <div class="visit-card">
+function careAndVisit() {
+  const summary = hoursSummary();
+  return html`
+    <section class="home-section home-care" id="services" aria-labelledby="care-title">
+      <div class="section-shell home-care-inner">
         <div>
-          <p class="eyebrow">Come get glowy</p>
+          <div class="home-heading">
+            <h2 id="care-title">Facials in <em>Tampa</em></h2>
+            <a class="text-link" href="/treatments">All treatments</a>
+          </div>
+          <ul class="care-list">
+            ${SERVICES.map((service) => html`
+              <li>
+                <div>
+                  <h3>${service.title}</h3>
+                  <p>${service.copy}</p>
+                </div>
+                <a class="care-book" href="${BOOKING_URL}" aria-label="Book ${service.title}">Book</a>
+              </li>
+            `)}
+          </ul>
+          <p class="care-online">Not in Tampa? <a href="${VIRTUAL_CONSULTATION_URL}">Book an online skin visit</a></p>
+        </div>
+        <div class="visit-card">
           <h2>Visit the <em>studio</em></h2>
           <p>${STUDIO.street}, ${STUDIO.suite}<br />${STUDIO.city}, ${STUDIO.state} ${STUDIO.zip}</p>
-          <ul class="hours-list">
-            ${HOURS.map(([day, time]) => html`<li><strong>${day}</strong><span>${time}</span></li>`)}
-          </ul>
-        </div>
-        <div class="visit-actions">
-          <a class="button button-dark" href="${BOOKING_URL}">Book in Tampa <span aria-hidden="true">&#8599;</span></a>
-          <a class="text-link" href="${STUDIO.mapsUrl}">Get directions <span aria-hidden="true">&#8594;</span></a>
+          ${summary ? html`<p>${summary}</p>` : ""}
+          <details class="hours-details">
+            <summary>See all hours</summary>
+            <ul class="hours-list">
+              ${HOURS.map(([day, time]) => html`<li><strong>${day}</strong><span>${time}</span></li>`)}
+            </ul>
+          </details>
+          <div class="visit-actions">
+            <a class="button button-dark" href="${BOOKING_URL}">Book a visit <span aria-hidden="true">&#8599;</span></a>
+            <a class="text-link" href="${STUDIO.mapsUrl}">Directions <span aria-hidden="true">&#8594;</span></a>
+          </div>
         </div>
       </div>
     </section>
+  `;
+}
+
+/** Phones only: Shop and Book stay in reach once the hero scrolls away. */
+function stickyBar() {
+  return html`
+    <div class="home-sticky" data-home-sticky>
+      <a class="button button-dark" href="/shop">Shop</a>
+      <a class="button button-light" href="${BOOKING_URL}">Book a facial</a>
+    </div>
+  `;
+}
+
+export function homePage({ products, cfg, packages = [], notified = false }) {
+  const routines = ROUTINES.map((routine) => resolveRoutine(routine, products))
+    .filter((resolved) => resolved.items.length);
+
+  // While Black Friday runs, the homepage opens with the deals instead of the
+  // everyday hero, and the routines sit with the deals.
+  if (cfg.campaign) {
+    return html`
+      ${blackFridayHome({ phase: cfg.campaign, pkg: packages[0] || null, products, now: cfg.previewNow || null, notified })}
+      ${bestSellers(products)}
+      ${proof()}
+      ${aboutMe()}
+      ${skinCheck()}
+      ${careAndVisit()}
+    `;
+  }
+
+  return html`
+    ${hero(routines, products)}
+    ${bestSellers(products)}
+    ${routinesSection(routines)}
+    ${proof()}
+    ${aboutMe()}
+    ${skinCheck()}
+    ${careAndVisit()}
+    ${stickyBar()}
   `;
 }
 

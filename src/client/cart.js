@@ -66,7 +66,10 @@ export const CLIENT_JS = String.raw`
   function paintCount(items) {
     var count = countItems(items || readCart());
     var nodes = document.querySelectorAll("[data-cart-count]");
-    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = String(count);
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].textContent = String(count);
+      nodes[i].setAttribute("data-count", String(count));
+    }
   }
 
   function money(cents) {
@@ -1371,6 +1374,72 @@ export const CLIENT_JS = String.raw`
     }
   }
 
+  /* ------------------------------------------------ phone selling extras */
+
+  // Homepage, phones: a Shop / Book bar slides up once the hero is out of view.
+  function initHomeSticky() {
+    var bar = document.querySelector("[data-home-sticky]");
+    var hero = document.querySelector("[data-home-hero]");
+    if (!bar || !hero || !("IntersectionObserver" in window)) return;
+    new IntersectionObserver(function (entries) {
+      var past = !entries[0].isIntersecting && entries[0].boundingClientRect.top < 0;
+      bar.classList.toggle("is-visible", past);
+      document.body.classList.toggle("has-sticky-bar", past);
+    }).observe(hero);
+  }
+
+  // Product page, phones: "Add to bag" stays on screen while the main button
+  // is out of view. It presses the real button, so quantity and option apply.
+  function initBuySticky() {
+    var bar = document.querySelector("[data-buy-sticky]");
+    var buy = document.querySelector(".product-buy");
+    var main = document.querySelector(".product-add");
+    if (!bar || !buy || !main) return;
+    var price = bar.querySelector("[data-buy-sticky-price]");
+    var display = document.querySelector("[data-price-display]");
+    var button = bar.querySelector("[data-buy-sticky-add]");
+    button.addEventListener("click", function () { main.click(); });
+    if (!("IntersectionObserver" in window)) return;
+    new IntersectionObserver(function (entries) {
+      // Shown whenever the real button is off screen: below the big photo on
+      // arrival, or scrolled past while reading.
+      var away = !entries[0].isIntersecting;
+      if (away && price && display) price.innerHTML = display.innerHTML;
+      button.disabled = main.disabled;
+      button.textContent = main.textContent.trim();
+      bar.classList.toggle("is-visible", away);
+      document.body.classList.toggle("has-sticky-bar", away);
+    }).observe(buy);
+  }
+
+  // Bag: "Add one more?" shows best sellers that aren't in the bag yet.
+  function initBagExtras() {
+    var section = document.querySelector("[data-bag-extras]");
+    if (!section) return;
+    var cards = Array.prototype.slice.call(section.querySelectorAll("[data-rail-variation]"));
+    function paint() {
+      var cart = readCart();
+      var inBag = {};
+      cart.forEach(function (item) { inBag[item.id] = true; });
+      var shown = 0;
+      cards.forEach(function (card) {
+        var show = !inBag[card.getAttribute("data-rail-variation")] && shown < 6;
+        card.hidden = !show;
+        if (show) shown++;
+      });
+      section.hidden = !cart.length || !shown;
+    }
+    paint();
+    document.addEventListener("cart:change", paint);
+  }
+
+  // The search icon in the phone header opens the shop with search ready.
+  function initShopSearchLink() {
+    if (location.hash !== "#search") return;
+    var input = document.getElementById("shop-search-input");
+    if (input) input.focus();
+  }
+
   /* ---------------------------------------------------------------- boot */
 
   function init() {
@@ -1388,6 +1457,10 @@ export const CLIENT_JS = String.raw`
     initTilt();
     initCartPage();
     initBlackFriday();
+    initHomeSticky();
+    initBuySticky();
+    initBagExtras();
+    initShopSearchLink();
     if (window.__CLEAR_CART__) writeCart([]);
   }
 

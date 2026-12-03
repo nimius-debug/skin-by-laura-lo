@@ -1,39 +1,53 @@
 import { html, raw } from "../html.js";
 import { BOOKING_URL, formatMoney, priceMarkup } from "../config.js";
-import { routinePath } from "../routines.js";
+import { ROUTINES, routinePath } from "../routines.js";
 
 const SHARE_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7.5 7.5 12 3l4.5 4.5"></path><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"></path></svg>';
 
-/** Small overlapping fan of up to 3 product photos — stands in for a single
- *  "whole routine" photo until one exists for each kit. */
-function routineMedia(items) {
-  const shots = items.map((item) => item.product.image).filter(Boolean).slice(0, 3);
-  if (!shots.length) return html`<div class="routine-media routine-media-empty" aria-hidden="true"></div>`;
-  return html`
-    <div class="routine-media" aria-hidden="true">
-      ${shots.map((src) => html`<img src="${src}" alt="" loading="lazy" />`)}
-    </div>
-  `;
+// How many routines each product appears in. A cleanser or sunscreen that
+// sits in most routines tells you nothing about a routine, so its photos
+// lead with the products that make that routine different.
+const ROUTINE_COUNT = new Map();
+for (const routine of ROUTINES) {
+  for (const { slug } of routine.products) ROUTINE_COUNT.set(slug, (ROUTINE_COUNT.get(slug) || 0) + 1);
 }
 
-/** Shop-style tile — same visual language as productCard(), minus the price
- *  (that lives in the popout, where it reflects only the checked items). */
+/** Up to `count` product photos, the most distinctive products first. */
+function routinePhotos(resolved, count = 3) {
+  return resolved.items
+    .filter((item) => item.product.image)
+    .map((item, index) => ({ item, index }))
+    .sort((a, b) => (ROUTINE_COUNT.get(a.item.product.slug) || 0) - (ROUTINE_COUNT.get(b.item.product.slug) || 0) || a.index - b.index)
+    .slice(0, count)
+    .map(({ item }) => item.product.image);
+}
+
+/** The one photo that best stands for a routine (the "Shop by skin need" buttons). */
+export function routineLeadImage(resolved) {
+  return routinePhotos(resolved, 1)[0] || "";
+}
+
+/** Routine card: three product photos side by side (nothing overlaps), then
+ *  the skin need, name, one line, the free Skin Check, count and price, and
+ *  the button last, so you know what it is before you tap. */
 export function routineTile(resolved) {
+  const shots = routinePhotos(resolved);
+  const inStock = resolved.items.filter((item) => item.inStock).length;
   return html`
-    <article class="product-card routine-tile">
+    <article class="routine-tile">
       <button type="button" data-routine-open="${resolved.slug}"
-              aria-label="View ${resolved.name} routine">
-        <div class="product-image-wrap">
-          ${routineMedia(resolved.items)}
-          <div class="product-quick">View routine</div>
-        </div>
-        <div class="product-info">
-          <div>
-            <p class="product-category">${resolved.concern}</p>
-            <h3>${resolved.name}</h3>
-            <p class="product-short">${resolved.oneLiner}</p>
-          </div>
-        </div>
+              aria-label="See what's inside the ${resolved.name} routine, ${inStock} products, ${formatMoney(resolved.totalCents)}">
+        <span class="routine-photos${shots.length ? "" : " routine-photos-empty"}" aria-hidden="true">
+          ${shots.map((src) => html`<img src="${src}" alt="" loading="lazy" width="200" height="250" />`)}
+        </span>
+        <span class="routine-tile-body">
+          <span class="routine-tile-need">${resolved.need || resolved.concern}</span>
+          <span class="routine-tile-name">${resolved.name}</span>
+          <span class="routine-tile-line">${resolved.oneLiner}</span>
+          <span class="routine-tile-bonus">+ Free Skin Check with Laura</span>
+          <span class="routine-tile-meta"><span>${inStock} product${inStock === 1 ? "" : "s"}</span><strong>${formatMoney(resolved.totalCents)}</strong></span>
+          <span class="routine-tile-cta">See what&#8217;s inside</span>
+        </span>
       </button>
     </article>
   `;

@@ -54,6 +54,32 @@ export function productCard(product, { showShort = false, showAdd = false } = {}
   `;
 }
 
+/** Small card for the swipe rows (homepage best sellers, "Add one more?" in
+ *  the bag): photo, name, price and a round + that adds it to the bag
+ *  without leaving the page. */
+export function railCard(product) {
+  const variation = product.defaultVariation;
+  const soldOut = !product.available;
+  return html`
+    <article class="rail-card" data-rail-variation="${variation.id}">
+      <a href="/product/${product.slug}">
+        <span class="rail-card-photo">
+          ${product.sale && !soldOut ? saleBadge(product.sale.label) : ""}
+          ${product.image
+            ? html`<img src="${product.image}" alt="" loading="lazy" width="420" height="525" />`
+            : html`<span class="product-image-fallback">${product.name}</span>`}
+        </span>
+        <span class="rail-card-name">${product.name}</span>
+      </a>
+      <span class="rail-card-row">
+        <span class="product-price">${raw(priceMarkup(product.priceCents, product.regularPriceCents))}</span>
+        <button type="button" class="rail-add" data-add-to-cart="${variation.id}" data-name="${product.name}"
+                aria-label="Add ${product.name} to bag" ${soldOut ? html`disabled` : ""}>+</button>
+      </span>
+    </article>
+  `;
+}
+
 /** Banner shown when Square credentials have not been added yet. */
 export function squareNotice() {
   return html`

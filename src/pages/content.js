@@ -99,7 +99,7 @@ const TREATMENTS = [
   {
     title: "Virtual skin consult",
     note: "Anywhere in the U.S.",
-    copy: "A full review of your current routine and a rebuilt plan, delivered remotely &#8212; with product recommendations you can order and have shipped.",
+    copy: "Laura looks at what you use now and makes you a new plan, all online. You can order the products she picks and get them shipped.",
   },
 ];
 

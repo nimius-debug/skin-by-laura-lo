@@ -135,7 +135,7 @@ check("the live domain ignores preview links and cookies", [live.status, liveBod
 // ------------------------------------------------------------------ before
 const homeBefore = await text("/", BEFORE);
 check("before Nov 23: no bar, no takeover, everyday theme, everyday hero",
-  [homeBefore.includes("data-campaign-banner"), homeBefore.includes("bf-home"), homeBefore.includes("data-theme="), homeBefore.includes("Skin health, <em>made personal.</em>")],
+  [homeBefore.includes("data-campaign-banner"), homeBefore.includes("bf-home"), homeBefore.includes("data-theme="), homeBefore.includes("Clear, calm skin <em>starts here.</em>")],
   [false, false, false, true]);
 const pageBefore = await get("/black-friday", BEFORE);
 check("before Nov 23: /black-friday goes to the shop", [pageBefore.status, pageBefore.headers.get("location")], [302, "/shop"]);

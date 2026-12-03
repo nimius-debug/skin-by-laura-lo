@@ -344,33 +344,7 @@ html.result-viewer-open { overflow: hidden; }
 .routines-hint { margin: -6px 0 28px; font-family: var(--font-serif); font-style: italic; font-size: 15px; color: var(--clay-deep); }
 .routines-hint strong { font-style: normal; font-weight: 600; }
 
-/* Collapsed routines read as an extension of the shop grid: same card,
-   same hover treatment, no price — the price only means something once
-   you've seen (and possibly unchecked) what's inside, in the popout. */
-.routines-grid { display: flex; align-items: stretch; gap: 20px; }
-.routines-grid .product-card { flex: 1 1 0; min-width: 0; }
-/* The concern tag is the whole point of a routine tile — what it's *for* —
-   so it needs to read at a glance, not whisper like a shop category label. */
-.routines-grid .product-category { font-size: 11px; font-weight: 700; letter-spacing: .1em; margin-bottom: 8px; }
-.routines-grid .product-card > button { width: 100%; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; font: inherit; color: inherit; }
-/* Routine photos fan out inside their own well. Keep the bottom rail clear so
-   the CTA is always readable instead of competing with the front photo. */
-.routine-media { position: absolute; inset: 0 0 62px; }
-.routine-media img { position: absolute; width: 62%; height: 62%; object-fit: cover; border: 3px solid var(--white); background: var(--panel-product); }
-.routine-media img:nth-child(1) { left: 4%; top: 4%; z-index: 3; }
-.routine-media img:nth-child(2) { left: 34%; top: 22%; z-index: 2; }
-.routine-media img:nth-child(3) { left: 30%; top: 2%; z-index: 1; }
-.routine-media-empty { position: absolute; inset: 0; background: var(--panel-product); }
-.routine-tile .product-quick { z-index: 4; transform: none; background: var(--cream); }
 
-@media (max-width: 900px) {
-  /* flex: 1 1 0 (above) sizes cards along a horizontal main axis; once the
-     grid stacks to a column that same rule reads as height instead of
-     width, and with no free vertical space to grow into every card
-     collapses to ~0. Switch to a natural content height instead. */
-  .routines-grid { flex-direction: column; gap: 28px; }
-  .routines-grid .product-card { flex: 0 0 auto; width: 100%; }
-}
 
 /* The popout — a native <dialog>, so ESC, focus trapping and the backdrop
    are the browser's problem, not ours. */
@@ -950,7 +924,7 @@ html.result-viewer-open { overflow: hidden; }
   .announcement { font-size: 9px; }
   .announcement-detail { display: none; }
   .site-header { height: 74px; }
-  .brand { width: 128px; }
+  .brand { width: 112px; }
   .promo { height: 34px; }
   .promo-link { font-size: 10px; letter-spacing: .12em; }
   .promo-run em { font-size: 13px; }
@@ -987,10 +961,6 @@ html.result-viewer-open { overflow: hidden; }
   .product-price { margin-top: 7px; }
   .product-price .price-regular { display: inline; margin-right: 6px; }
   .product-quick { display: none; }
-  /* Routine tiles have no other affordance marking them as tappable (unlike
-     a shop card, which just navigates) — keep their "View routine" label
-     visible instead of relying on a hover state phones don't have. */
-  .routine-tile .product-quick { display: block; }
   .results-callout { padding: 95px 0; }
   .review-grid { grid-template-columns: 1fr; }
   .review-grid blockquote, .review-grid blockquote + blockquote { min-height: auto; padding: 35px 0; border-right: 0; border-bottom: 1px solid var(--line); }
@@ -1359,4 +1329,218 @@ img.bf-compare-stacked.bf-compare-before { bottom: 0; }
 .preview-note { position: fixed; z-index: 1000; left: 12px; top: 12px; max-width: calc(100% - 24px); padding: 7px 12px; border-radius: 4px; background: #7a1f1f; color: #fff; font-size: 12px; line-height: 1.4; opacity: .92; }
 .summary-saving { color: var(--clay-deep); font-weight: 650; }
 .cart-no-delivery { margin: 0 0 24px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+/* ===================================================================
+   Phone-first selling layout (Dec 2026). The homepage is built for a
+   first-time visitor on a phone: products and one clear next step on
+   screen one, the story further down. Swipe rows instead of stacks.
+   =================================================================== */
+.header-quick { display: none; }
+.header-icon { position: relative; width: 40px; height: 40px; display: grid; place-items: center; color: var(--ink); }
+.header-icon svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.header-bag span { position: absolute; top: 3px; right: 0; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; display: grid; place-items: center; background: var(--inverse-bg); color: var(--inverse-fg); font-size: 9px; }
+.header-bag span[data-count="0"] { display: none; }
+@media (max-width: 980px) {
+  .site-header { grid-template-columns: 1fr auto auto; }
+  .header-quick { grid-column: 2; display: flex; align-items: center; gap: 2px; }
+  .menu-button { grid-column: 3; }
+}
+
+/* Hero */
+.home-hero { border-bottom: 1px solid var(--line); }
+.home-hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); grid-template-areas: "copy photo" "actions photo"; column-gap: 6%; padding-top: 64px; }
+.home-hero-copy { grid-area: copy; align-self: end; }
+.home-hero h1 { margin-bottom: 22px; font-size: clamp(60px, 6.6vw, 96px); line-height: .94; }
+.home-hero-lede { max-width: 520px; margin: 0 0 30px; font-size: 18px; line-height: 1.6; color: var(--muted); }
+.home-hero-photo { grid-area: photo; align-self: end; justify-self: end; width: 100%; max-width: 400px; height: auto; }
+.home-hero-actions { grid-area: actions; align-self: start; display: grid; gap: 16px; max-width: 470px; padding-bottom: 64px; }
+.home-hero-main { width: 100%; }
+.home-hero-sub { margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px; font-size: 12px; color: var(--muted); }
+.home-hero-sub a { color: var(--ink); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Shop by skin need */
+.home-needs { padding: 20px 0 14px; background: var(--white); border-bottom: 1px solid var(--line); }
+.home-label { margin: 0 0 12px; font-family: var(--font-sans); font-size: 10px; font-weight: 650; letter-spacing: .2em; text-transform: uppercase; color: var(--clay-deep); }
+.need-row { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding-bottom: 4px; }
+.need-row::-webkit-scrollbar { display: none; }
+.need-button { flex: 0 0 auto; width: 92px; display: grid; justify-items: center; gap: 7px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 12.5px; line-height: 1.2; text-align: center; cursor: pointer; scroll-snap-align: start; }
+.need-photo { width: 80px; height: 80px; overflow: hidden; border-radius: 50%; border: 1px solid var(--line); background: var(--panel-product); }
+.need-photo img { width: 100%; height: 100%; object-fit: cover; }
+.need-button:hover .need-photo, .need-button:focus-visible .need-photo { border-color: var(--ink); }
+
+/* Shared section scaffolding */
+.home-section { padding-block: 90px; }
+.home-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 26px; }
+.home-heading h2 { margin: 0; font-size: clamp(34px, 4vw, 54px); line-height: 1.05; }
+.home-heading p:not(.eyebrow) { margin: 8px 0 0; max-width: 520px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+.home-heading .eyebrow { margin-bottom: 10px; }
+.home-heading .text-link { flex: 0 0 auto; }
+.home-rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, calc((100% - 3 * 18px) / 4)); gap: 18px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding-bottom: 12px; scrollbar-width: thin; }
+.home-rail > * { min-width: 0; scroll-snap-align: start; }
+.home-rail:focus-visible { outline-offset: 6px; }
+
+/* Small product card for swipe rows */
+.rail-card { display: flex; flex-direction: column; background: var(--white); border: 1px solid var(--line); }
+.rail-card > a { display: flex; flex: 1; flex-direction: column; }
+.rail-card-photo { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--panel-product); }
+.rail-card-photo img { width: 100%; height: 100%; object-fit: cover; }
+.rail-card-name { min-height: calc(2 * 1.25em + 10px); padding: 10px 12px 0; font-family: var(--font-serif); font-size: 15px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rail-card-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px 12px; }
+.rail-card .product-price { margin: 0; font-size: 13px; font-weight: 650; }
+.rail-card .product-price .price-regular { display: inline; margin-right: 4px; font-weight: 400; }
+.rail-card .product-badge-sale { top: 8px; left: 8px; width: 44px; height: 44px; }
+.rail-add { flex: 0 0 auto; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--inverse-bg); color: var(--inverse-fg); font-size: 21px; line-height: 1; cursor: pointer; }
+.rail-add:hover { transform: scale(1.06); }
+.rail-add:disabled { opacity: .35; cursor: not-allowed; transform: none; }
+
+/* Routine cards: photos side by side, name before the button */
+.routines-section { padding-block: 90px; scroll-margin-top: 90px; }
+.routines-rail { grid-auto-columns: minmax(0, calc((100% - 2 * 18px) / 3)); }
+.routines-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+.routine-tile { min-width: 0; }
+.routine-tile > button { width: 100%; height: 100%; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--line); background: var(--white); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.routine-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; background: var(--line); }
+.routine-photos img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; background: var(--panel-product); }
+.routine-photos-empty { aspect-ratio: 12 / 5; background: var(--panel-product); }
+.routine-tile-body { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 14px; }
+.routine-tile-need { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--clay-deep); }
+.routine-tile-name { font-family: var(--font-serif); font-size: 21px; line-height: 1.15; }
+.routine-tile-line { color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+.routine-tile-bonus { align-self: flex-start; padding: 4px 8px; background: var(--cream); font-size: 12px; font-weight: 600; }
+.routine-tile-meta { margin-top: auto; padding-top: 8px; display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--muted); }
+.routine-tile-meta strong { font-family: var(--font-serif); font-size: 20px; font-weight: 400; color: var(--ink); }
+.routine-tile-cta { margin-top: 6px; min-height: 46px; display: grid; place-items: center; background: var(--btn-bg); color: var(--btn-fg); font-size: 11px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; }
+.routine-tile > button:hover .routine-tile-cta { filter: brightness(1.06); }
+
+/* Proof: results and reviews */
+.home-proof { padding-block: 90px; background: var(--ink); color: var(--on-dark); }
+.home-proof h2, .home-proof h3 { color: var(--on-dark); }
+.home-proof h2 em { color: var(--brass-hi); }
+.home-proof .eyebrow { color: var(--brass-hi); }
+.home-proof .home-heading p:not(.eyebrow) { color: var(--on-dark-muted); }
+.home-proof .text-link { color: var(--on-dark); }
+.home-proof .stars { color: var(--brass); }
+.proof-card { margin: 0; display: grid; gap: 8px; }
+.proof-card img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border: 3px solid var(--on-dark); background: var(--shadow); }
+.proof-card figcaption { font-size: 12.5px; color: var(--on-dark-muted); }
+.proof-reviews-heading { margin: 40px 0 16px; }
+.proof-reviews-heading h3 { margin: 0; font-family: var(--font-serif); font-size: 22px; font-weight: 400; }
+.review-rail { grid-auto-columns: minmax(0, calc((100% - 2 * 18px) / 3)); }
+.review-card { margin: 0; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; background: rgba(241,234,218,.06); border: 1px solid rgba(241,234,218,.18); }
+.review-card p { margin: 0; font-family: var(--font-serif); font-size: 18px; line-height: 1.45; }
+.review-card footer { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--on-dark-muted); }
+
+/* About me */
+.home-about-inner { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); grid-template-areas: "photo copy"; column-gap: 7%; align-items: center; }
+.home-about-photo { grid-area: photo; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+.home-about-copy { grid-area: copy; }
+.home-about-head .eyebrow { margin-bottom: 12px; }
+.home-about-head h2 { margin: 0 0 18px; font-size: clamp(38px, 4.4vw, 58px); line-height: 1.05; }
+.home-about-text { max-width: 520px; margin: 0 0 20px; color: var(--muted); font-size: 17px; line-height: 1.7; }
+
+/* Free Skin Check sits right under About me */
+.skin-audit-section.home-section { padding-top: 0; }
+
+/* Facials + visit */
+.home-care { background: var(--panel-taupe); }
+.home-care-inner { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 7%; align-items: start; }
+.care-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.care-list li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.care-list h3 { margin: 0 0 4px; font-family: var(--font-serif); font-size: 24px; font-weight: 400; }
+.care-list p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.care-book { flex: 0 0 auto; min-height: 42px; padding: 0 18px; display: grid; place-items: center; border: 1px solid var(--ink); font-size: 11px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; }
+.care-book:hover { background: var(--inverse-bg); color: var(--inverse-fg); }
+.care-online { margin: 16px 0 0; color: var(--muted); font-size: 14px; }
+.care-online a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.home-care .visit-card { display: block; padding: 36px; background: var(--white); }
+.home-care .visit-card h2 { margin: 0 0 14px; font-size: 34px; line-height: 1.1; }
+.home-care .visit-card p { margin: 0 0 10px; color: var(--muted); line-height: 1.6; }
+.hours-details summary { margin: 4px 0 6px; font-size: 11px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.hours-details .hours-list { margin-top: 10px; }
+.home-care .visit-actions { margin-top: 22px; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 20px; }
+
+/* Bag: "Add one more?" */
+.bag-extras { padding-bottom: 90px; }
+.bag-extras h2 { margin: 0 0 20px; font-size: clamp(30px, 3.4vw, 44px); }
+
+/* Sticky bars (phones only) */
+.home-sticky, .buy-sticky { display: none; }
+
+@media (max-width: 760px) {
+  .home-sticky, .buy-sticky {
+    position: fixed; z-index: 60; left: 0; right: 0; bottom: 0;
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 15px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--paper); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(27,33,24,.08);
+    transform: translateY(110%); visibility: hidden; transition: transform .25s ease, visibility 0s linear .25s;
+  }
+  .home-sticky.is-visible, .buy-sticky.is-visible { transform: none; visibility: visible; transition: transform .25s ease; }
+  .home-sticky .button, .buy-sticky .button { flex: 1; min-height: 46px; padding: 0 12px; gap: 8px; }
+  .buy-sticky-price { flex: 0 0 auto; font-family: var(--font-serif); font-size: 20px; }
+  .buy-sticky-price .price-regular { font-size: 14px; color: var(--muted); }
+  body.has-sticky-bar .cart-toast { bottom: 82px; }
+  body.has-sticky-bar .site-footer { padding-bottom: 72px; }
+}
+
+@media (max-width: 760px) {
+  .home-hero-inner { grid-template-columns: minmax(0, 1fr) 34%; grid-template-areas: "copy photo" "actions actions"; column-gap: 10px; padding-top: 22px; }
+  .home-hero-copy { align-self: center; padding-bottom: 16px; }
+  .home-hero h1 { margin-bottom: 12px; font-size: 40px; line-height: 1.02; }
+  .home-hero-lede { margin: 0; font-size: 15px; line-height: 1.5; }
+  .home-hero-photo { max-width: 100%; }
+  .home-hero-actions { max-width: none; gap: 10px; padding: 14px 0 16px; border-top: 1px solid var(--line); }
+  .home-hero-main { min-height: 50px; }
+  .home-needs { padding: 14px 0 10px; }
+  .home-label { margin-bottom: 10px; }
+  .need-row { gap: 10px; margin-inline: -15px; padding-inline: 15px; scroll-padding-inline: 15px; }
+  .need-button { width: 74px; font-size: 12px; }
+  .need-photo { width: 64px; height: 64px; }
+  .home-section, .home-proof, .routines-section { padding-block: 48px; }
+  .home-best { padding-top: 26px; }
+  .home-heading { margin-bottom: 18px; align-items: flex-end; }
+  .home-heading h2 { font-size: 30px; }
+  .home-heading p:not(.eyebrow) { font-size: 14px; }
+  .home-rail { grid-auto-columns: 44%; gap: 12px; margin-inline: -15px; padding-inline: 15px; scroll-padding-inline: 15px; }
+  .routines-rail { grid-auto-columns: 80%; }
+  .proof-rail { grid-auto-columns: 62%; }
+  .review-rail { grid-auto-columns: 82%; }
+  .review-card p { font-size: 16px; }
+  .rail-card-name { font-size: 14px; padding: 8px 10px 0; }
+  .rail-card-row { padding: 6px 10px 10px; }
+  .home-about-inner { grid-template-columns: 40% minmax(0, 1fr); grid-template-areas: "photo head" "text text" "link link"; column-gap: 16px; align-items: center; }
+  .home-about-copy { display: contents; }
+  .home-about-head { grid-area: head; }
+  .home-about-head h2 { margin: 0; font-size: 32px; }
+  .home-about-text { grid-area: text; margin: 18px 0 14px; font-size: 15.5px; line-height: 1.6; }
+  .home-about-link { grid-area: link; justify-self: start; }
+  .home-care-inner { grid-template-columns: 1fr; gap: 36px; }
+  .care-list h3 { font-size: 21px; }
+  .home-care .visit-card { padding: 26px 20px; }
+  .home-care .visit-card h2 { font-size: 30px; }
+  .bag-extras { padding-bottom: 60px; }
+  .bag-extras h2 { font-size: 28px; }
+}
+
+@media (max-width: 640px) {
+  .shop-hero { padding-top: 24px; padding-bottom: 16px; }
+  .shop-hero h1 { font-size: 46px; }
+  .shop-hero > div { gap: 6px; }
+  .shop-hero > div > p { margin: 0; font-size: 15px; }
+  .shop-catalog { padding-top: 0; }
+  .shop-controls { position: sticky; top: 74px; z-index: 30; gap: 8px; margin: 0 -15px 12px; padding: 10px 15px; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .filter-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -15px; padding-inline: 15px; }
+  .filter-pills::-webkit-scrollbar { display: none; }
+  .filter-pills button { flex: 0 0 auto; }
+  .shop-search input { padding-block: 8px; }
+  .shop-count { margin-bottom: 14px; }
+  .shop-product-grid { row-gap: 24px; }
+  .shop-product-grid .product-short { display: none; }
+  .shop-product-grid .product-info { padding: 10px 10px 8px; }
+  .shop-product-grid .add-button { width: auto; margin: 0 10px 10px; padding: 11px 10px; justify-content: center; gap: 8px; border: 0; background: var(--inverse-bg); color: var(--inverse-fg); }
+  .shop-product-grid .add-button:disabled { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-sticky, .buy-sticky { transition: none; }
+}
 `;

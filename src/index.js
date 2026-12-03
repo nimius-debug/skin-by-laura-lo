@@ -516,7 +516,7 @@ async function route(request, env, state) {
 
     if (path === "/cart") {
       return htmlResponse(page({ promo,
-        title: "Your bag", body: cartPage({ cfg }), cfg, current: "/cart", canonical,
+        title: "Your bag", body: cartPage({ cfg, products: catalog.products }), cfg, current: "/cart", canonical,
         description: "Review your bag and check out securely with Square.",
       }));
     }

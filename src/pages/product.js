@@ -223,6 +223,11 @@ export function productPage({ product, related, cfg }) {
       </button>
     </div>
 
+    <div class="buy-sticky" data-buy-sticky>
+      <span class="buy-sticky-price" data-buy-sticky-price>${raw(priceMarkup(product.priceCents, product.regularPriceCents))}</span>
+      <button class="button button-dark" type="button" data-buy-sticky-add ${soldOut ? html`disabled` : ""}>${soldOut ? "Sold out" : "Add to bag"}</button>
+    </div>
+
     <div class="buy-reassurance">
       ${cfg.freeShippingPromo
         ? html`<span>Free U.S. shipping through Nov 30</span>`
