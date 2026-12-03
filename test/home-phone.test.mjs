@@ -49,3 +49,31 @@ console.log("PASS  About me photo and the phone bar are in place");
 const treatments = toString(treatmentsPage());
 assert.doesNotMatch(treatments, /&amp;#8212;/, "no escaped dash shows as text on Treatments");
 console.log("PASS  Treatments has no stray &#8212;");
+
+// Round 2 (Dec 3): gaps found while testing on phones and laptops.
+const { shopPage } = await import("../src/pages/shop.js");
+const { cartPage } = await import("../src/pages/cart.js");
+const { STYLES } = await import("../src/styles.js");
+const { CLIENT_JS } = await import("../src/client/cart.js");
+const acneWash = product("calm-wash", "Calm Wash", 2400, { description: "A gentle gel for acne-prone skin." });
+const shop = toString(shopPage({ products: [acneWash], cfg: { squareConnected: true }, connected: true }));
+assert.match(shop, /data-search="calm wash cleansers a gentle gel for acne-prone skin\."/, "search also looks at the category and description");
+assert.match(CLIENT_JS, /getAttribute\("data-search"\)/);
+console.log("PASS  shop search finds products by what they treat, not only by name");
+
+const bag = toString(cartPage({ cfg: {}, products }));
+const emptyState = bag.slice(bag.indexOf("data-cart-empty-template"));
+assert.doesNotMatch(emptyState.slice(0, emptyState.indexOf("</template>")), /<h1|Your bag<\/p>/, "the empty bag doesn't repeat the page title");
+assert.match(bag, /data-bag-extras-title/);
+assert.match(CLIENT_JS, /Start with a <em>best seller<\/em>/, "an empty bag offers best sellers");
+console.log("PASS  empty bag: one title, then best sellers to start with");
+
+assert.match(STYLES, /--btn-bg: var\(--ink\);/, "main buttons are solid moss green");
+assert.match(STYLES, /\.announcement \{ min-height: 44px;[^}]*font-size: 14px/, "the free shipping bar is easy to read");
+assert.doesNotMatch(STYLES, /\.product-gallery \{ position: relative; \}/, "the product photo is not pushed down on laptops");
+assert.match(STYLES, /@media \(min-width: 761px\) \{\n  \.home-rail \{ grid-auto-flow: row;/, "laptops see rows as grids, no swiping");
+console.log("PASS  moss buttons, bigger shipping bar, laptop grids");
+
+assert.match(CLIENT_JS, /Escape also closes the phone menu/);
+assert.match(CLIENT_JS, /closest\('a\[href\$="#search"\]'\)/, "the search icon works when already on the shop");
+console.log("PASS  Escape closes the phone menu; search icon focuses search on the shop");
