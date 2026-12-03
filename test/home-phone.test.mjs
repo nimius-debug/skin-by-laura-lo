@@ -89,3 +89,12 @@ assert.match(STYLES, /\.button \{ min-height: 50px;[^}]*text-transform: none;/, 
 assert.doesNotMatch(STYLES, /\.button-dark::after/, "no shine sweep on buttons");
 assert.doesNotMatch(CLIENT_JS, /\n    initTilt\(\);/, "no 3D card tilt");
 console.log("PASS  self-hosted Newsreader + Instrument Sans, sentence-case buttons, no gimmicks");
+
+// About me (Dec 3): Laura's story, with a short teaser on the homepage.
+const { aboutPage } = await import("../src/pages/content.js");
+const aboutHtml = toString(aboutPage());
+for (const part of ['id="story"', "Every skin is its own", "constant battle", "From finance to", "Come as <em>you are.</em>", "I can&#8217;t wait to meet you."]) {
+  assert.ok(aboutHtml.includes(part), `the About page has: ${part}`);
+}
+assert.match(home, /href="\/about#story">Read my story/, "the homepage teaser links to the full story");
+console.log("PASS  About page tells Laura's story; the homepage teaser links to it");
