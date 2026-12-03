@@ -77,3 +77,15 @@ console.log("PASS  moss buttons, bigger shipping bar, laptop grids");
 assert.match(CLIENT_JS, /Escape also closes the phone menu/);
 assert.match(CLIENT_JS, /closest\('a\[href\$="#search"\]'\)/, "the search icon works when already on the shop");
 console.log("PASS  Escape closes the phone menu; search icon focuses search on the shop");
+
+// Polish pass (Dec 3): real type pair, sentence-case buttons, no gimmicks.
+for (const font of ["newsreader.woff2", "newsreader-italic.woff2", "instrument-sans.woff2"]) {
+  const file = await readFile(new URL(`../public/fonts/${font}`, import.meta.url));
+  assert.equal(file.subarray(0, 4).toString(), "wOF2", `${font} is a woff2 font`);
+}
+assert.match(STYLES, /--font-serif: "Newsreader"/);
+assert.match(STYLES, /--font-sans: "Instrument Sans"/);
+assert.match(STYLES, /\.button \{ min-height: 50px;[^}]*text-transform: none;/, "buttons are sentence case");
+assert.doesNotMatch(STYLES, /\.button-dark::after/, "no shine sweep on buttons");
+assert.doesNotMatch(CLIENT_JS, /\n    initTilt\(\);/, "no 3D card tilt");
+console.log("PASS  self-hosted Newsreader + Instrument Sans, sentence-case buttons, no gimmicks");

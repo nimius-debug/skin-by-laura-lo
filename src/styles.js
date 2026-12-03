@@ -816,33 +816,11 @@ html.result-viewer-open { overflow: hidden; }
    interaction or scroll, so nothing is hidden if it never runs.
    --------------------------------------------------------------------- */
 
-/* 1. Brass catches the light. The sweep is the metal, not a generic shine. */
-.button-dark { position: relative; overflow: hidden; }
-.button-dark::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(105deg, transparent 32%, rgba(255,253,244,.62) 47%, rgba(255,253,244,.18) 56%, transparent 72%);
-  transform: translateX(-130%);
-  transition: transform .75s cubic-bezier(.2,.7,.3,1);
-}
-.button-dark:hover::after, .button-dark:focus-visible::after { transform: translateX(130%); }
+/* Polish pass (Dec 2026): the brass sweep on buttons, the 3D card tilt
+   and the light shaft were removed. Next to real skincare brands they
+   read as effects for their own sake. */
+.product-card { box-shadow: none; transition: box-shadow .3s ease; }
 
-/* 2. Perspective tilt. The grid holds the vanishing point so cards in a row
-      share one camera rather than each having its own. */
-.product-grid { perspective: 1400px; }
-.product-card {
-  transform-style: preserve-3d;
-  transition: transform .5s cubic-bezier(.2,.7,.3,1), box-shadow .5s ease;
-  box-shadow: 0 6px 16px rgba(27,33,24,.07);
-}
-.product-card:hover { box-shadow: 0 20px 40px rgba(27,33,24,.16); }
-.product-card.is-tilting { transition: transform .12s linear, box-shadow .5s ease; }
-
-/* 3. Light shaft. A raking beam across moss surfaces — the signature move,
-      tied to the glazed-tile and brass materials in the board. */
-.results-callout::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
-  background: linear-gradient(104deg, transparent 34%, rgba(226,203,146,.10) 46%, rgba(226,203,146,.04) 54%, transparent 68%);
-}
 /* The gallery stays sticky (see .product-gallery above). A plain
    position: relative here kept its top: 150px and pushed the photo
    150px down on laptops. */
@@ -850,15 +828,6 @@ html.result-viewer-open { overflow: hidden; }
 
 /* 4. The image well sits flush in a light tile — the inset highlight and
       drop shadow only existed to lift it off moss. */
-
-/* 5. Text links draw their underline rather than just colouring it. */
-.text-link { position: relative; }
-.text-link::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
-  background: var(--brass); transform: scaleX(0); transform-origin: left;
-  transition: transform .4s cubic-bezier(.2,.7,.3,1);
-}
-.text-link:hover::after { transform: scaleX(1); }
 
 /* 6. Scroll-driven reveal. Native timeline, so no observer and no JS.
       Guarded by @supports and reduced-motion; the resting state is the
@@ -881,8 +850,8 @@ html.result-viewer-open { overflow: hidden; }
 /* Motion is a courtesy, not the content. */
 @media (prefers-reduced-motion: reduce) {
   .marquee div { animation: none; }
-  .product-card, .button-dark::after, .product-gallery::before,
-  .text-link::after, .image-panel img, .product-image-wrap img,
+  .product-card, .product-gallery::before,
+  .image-panel img, .product-image-wrap img,
   .hero-layers {
     transition: none !important; transform: none !important;
   }
@@ -1613,6 +1582,127 @@ img.bf-compare-stacked.bf-compare-before { bottom: 0; }
   /* Bag */
   .cart-page { padding-top: 48px; padding-bottom: 80px; }
   .cart-heading { margin-bottom: 32px; }
+}
+
+
+/* ===================================================================
+   Polish pass (Dec 2026). Benchmarked against Rhode, Glossier, Tatcha,
+   Nécessaire and Augustinus Bader: one real type pair, body text at
+   15-16px, sentence-case buttons and labels (small caps only for the
+   few eyebrows), calm pill buttons, products without borders, and
+   headings sized for reading rather than shouting.
+   =================================================================== */
+@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-italic.woff2") format("woff2"); font-weight: 200 800; font-style: italic; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url("/fonts/instrument-sans.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+:root {
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+}
+body { font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1, h2 { letter-spacing: -.022em; font-weight: 400; }
+h1 em, h2 em { font-weight: 400; }
+
+/* Labels: small caps are kept only for eyebrows, at a readable size */
+.eyebrow, .home-label, .routine-tile-need { font-size: 12px; letter-spacing: .12em; font-weight: 600; }
+.stars { font-size: 13px; letter-spacing: .08em; }
+
+/* Buttons and links: sentence case, pill, no shine */
+.button { min-height: 50px; padding: 0 28px; gap: 10px; border-radius: 999px; font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; transition: background .2s ease, color .2s ease, border-color .2s ease; }
+.button:hover { transform: none; }
+.button-light:hover { border-color: var(--ink); }
+.text-link { gap: 6px; padding-bottom: 2px; font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.text-link:hover { color: var(--clay); }
+.routine-tile-cta { min-height: 46px; border-radius: 999px; font-size: 15px; letter-spacing: 0; text-transform: none; }
+.care-book { min-height: 40px; border-radius: 999px; font-size: 14px; letter-spacing: 0; text-transform: none; }
+.hours-details summary { font-size: 14px; letter-spacing: 0; text-transform: none; }
+
+/* Header + nav */
+.site-header nav { gap: 28px; font-size: 15px; letter-spacing: 0; text-transform: none; }
+.nav-book { padding-bottom: 2px; }
+.announcement { font-size: 14px; }
+
+/* Product cards: no borders or shadows, the photo does the work */
+.product-card { border: 0; background: transparent; }
+.product-card:hover { box-shadow: none; }
+.product-card:hover img { transform: scale(1.03); }
+.product-info { padding: 12px 2px 6px; }
+.product-category { margin-bottom: 4px; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.product-info h3 { font-size: 18px; line-height: 1.3; }
+.product-price { font-size: 15px; font-weight: 600; }
+.product-short { font-size: 14px; line-height: 1.5; }
+.add-button { margin: 8px 2px 0; width: auto; padding: 11px 18px; justify-content: center; gap: 8px; border: 1px solid var(--ink); border-radius: 999px; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.add-button:hover { background: var(--inverse-bg); color: var(--inverse-fg); }
+.product-badge { padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.product-badge-bestseller { top: 10px; right: 10px; background: var(--white); color: var(--ink); }
+.rail-card { border: 0; background: transparent; }
+.rail-card:hover { box-shadow: none; transform: none; }
+.rail-card-name { padding: 12px 2px 0; font-size: 17px; }
+.rail-card-row { padding: 6px 2px 4px; }
+.rail-card .product-price { font-size: 15px; }
+
+/* Shop */
+.filter-pills button { padding: 9px 16px; font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.shop-search input { font-size: 15px; }
+.shop-count { font-size: 14px; letter-spacing: 0; text-transform: none; }
+.breadcrumbs { font-size: 13px; letter-spacing: 0; text-transform: none; }
+
+/* Product page */
+.product-details h1 { font-size: clamp(40px, 4.4vw, 60px); line-height: 1.02; }
+.product-details summary, .product-details .product-overview-section summary { font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.product-details details p { font-size: 15px; line-height: 1.65; }
+.insight-tab-list button { font-size: 14px; letter-spacing: 0; text-transform: none; }
+.variation-picker legend { font-size: 13px; letter-spacing: 0; text-transform: none; }
+.quantity-control { border-radius: 999px; }
+.quantity-control span { font-size: 15px; }
+.product-sale-note { font-size: 13px; letter-spacing: 0; text-transform: none; }
+
+/* Bag */
+.cart-heading h1 { font-size: clamp(44px, 5vw, 64px); }
+.cart-item-info h2 { font-size: 21px; }
+.cart-item-info > p:not(.product-category) { font-size: 14px; }
+.cart-item-end strong { font-size: 15px; font-weight: 600; }
+.cart-item-end button { font-size: 13px; letter-spacing: 0; text-transform: none; }
+.fulfillment-options legend { font-size: 13px; letter-spacing: 0; text-transform: none; font-weight: 600; }
+.fulfillment-options label > span { font-size: 15px; }
+.fulfillment-options small { font-size: 13px; }
+.summary-lines p { font-size: 15px; }
+.cart-toast { border-radius: 14px; font-size: 15px; }
+
+/* Home sections: calmer heading sizes, a real label for skin needs */
+.home-heading h2 { font-size: clamp(30px, 3.2vw, 44px); }
+.home-hero h1 { letter-spacing: -.03em; }
+.home-label { margin-bottom: 14px; font-family: var(--font-serif); font-size: 22px; font-weight: 400; letter-spacing: -.01em; text-transform: none; color: var(--ink); }
+.need-photo { border: 0; }
+.need-button:hover .need-photo, .need-button:focus-visible .need-photo { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--ink); }
+.routine-tile > button { border: 0; background: var(--white); border-radius: 4px; overflow: hidden; }
+.routine-tile-bonus { border-radius: 999px; padding: 4px 10px; font-size: 13px; }
+.review-card { border-radius: 4px; }
+.review-card footer, .review-grid footer { font-size: 13px; letter-spacing: 0; text-transform: none; }
+.proof-card img { border: 0; border-radius: 4px; }
+.proof-card figcaption { font-size: 14px; }
+.home-proof .stars { color: var(--brass-hi); }
+.skin-audit-card { border-radius: 4px; }
+
+/* Footer */
+.footer-brand h2 { font-size: clamp(36px, 4vw, 54px); line-height: 1.02; }
+.footer-links p { font-size: 12px; letter-spacing: .12em; }
+.footer-links a { font-size: 15px; }
+.footer-bottom { font-size: 13px; letter-spacing: 0; text-transform: none; }
+
+@media (max-width: 760px) {
+  .button { min-height: 48px; padding: 0 20px; }
+  .home-label { font-size: 20px; margin-bottom: 10px; }
+  .home-heading h2 { font-size: 28px; }
+  .product-info h3 { font-size: 16px; }
+  .rail-card-name { font-size: 15px; }
+  .shop-product-grid .add-button { margin: 8px 0 0; border-radius: 999px; }
+  .site-header nav { font-size: 17px; }
+  .home-hero h1 { font-size: 37px; line-height: 1.04; }
+}
+@media (min-width: 761px) {
+  .filter-pills button { padding: 8px 14px; font-size: 13.5px; }
+  .shop-search { min-width: 220px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

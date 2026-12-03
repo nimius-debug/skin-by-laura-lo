@@ -9,7 +9,7 @@ import { THEMES } from "./themes.js";
 
 // Change this whenever the shared CSS or client bundle changes. The Worker may
 // be current while a browser still has an older asset URL in its HTTP cache.
-const ASSET_VERSION = "20261203-desktop-green";
+const ASSET_VERSION = "20261203-polish";
 
 function announcement(cfg) {
   if (!cfg.shippingEnabled) {
@@ -136,6 +136,8 @@ ${image ? html`<meta property="og:image" content="${image}" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="${image}" />` : ""}
 <meta name="theme-color" content="${theme?.themeColor || "#20231f"}" />
+<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/assets/styles.css?v=${ASSET_VERSION}" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 ${typeof head === "string" ? raw(head) : head}
