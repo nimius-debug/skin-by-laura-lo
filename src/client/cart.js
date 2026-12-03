@@ -1483,7 +1483,8 @@ export const CLIENT_JS = String.raw`
     initCheckerSearch();
     initRoutines();
     initHero();
-    initTilt();
+    // initTilt() is off: the 3D card tilt read as a gimmick next to real
+    // skincare brands (Dec 2026 polish pass).
     initCartPage();
     initBlackFriday();
     initHomeSticky();

@@ -32,7 +32,7 @@ export function shopPage({ products, connected }) {
             </div>
             <div class="shop-search">
               <label class="sr-only" for="shop-search-input">Search products</label>
-              <input id="shop-search-input" type="search" placeholder="Search (try &#8220;acne&#8221; or &#8220;sunscreen&#8221;)" autocomplete="off" />
+              <input id="shop-search-input" type="search" placeholder="Search, like &#8220;acne&#8221;" autocomplete="off" />
             </div>
           </div>
 
