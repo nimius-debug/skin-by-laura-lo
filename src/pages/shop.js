@@ -42,7 +42,8 @@ export function shopPage({ products, connected }) {
             ${products.map((product) => html`
               <div data-product-item
                    data-category="${product.category}"
-                   data-name="${product.name.toLowerCase()}">
+                   data-name="${product.name.toLowerCase()}"
+                   data-search="${`${product.name} ${product.category || ""} ${product.description || ""}`.toLowerCase()}">
                 ${productCard(product, { showShort: true, showAdd: true })}
               </div>
             `)}

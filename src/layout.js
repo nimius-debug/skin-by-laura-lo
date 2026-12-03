@@ -9,7 +9,7 @@ import { THEMES } from "./themes.js";
 
 // Change this whenever the shared CSS or client bundle changes. The Worker may
 // be current while a browser still has an older asset URL in its HTTP cache.
-const ASSET_VERSION = "20261203-phone-shop";
+const ASSET_VERSION = "20261203-desktop-green";
 
 function announcement(cfg) {
   if (!cfg.shippingEnabled) {
@@ -22,7 +22,8 @@ function announcement(cfg) {
     ? `Free U.S. shipping on orders $${(free / 100).toFixed(0)}+`
     : "Flat-rate U.S. shipping";
   return html`
-    <span>${primary}</span>
+    <svg class="announcement-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 6h11v9H2zM13 9h4.5L21 12.5V15h-8z"/><circle cx="6" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg>
+    <span class="announcement-main">${primary}</span>
     ${cfg.pickupEnabled ? html`<span class="announcement-detail">· Local pickup available in Tampa</span>` : ""}
   `;
 }

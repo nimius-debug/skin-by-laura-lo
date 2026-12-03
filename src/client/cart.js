@@ -114,7 +114,16 @@ export const CLIENT_JS = String.raw`
     }
     document.addEventListener("click", function (event) { closeMenus(event.target.closest && event.target.closest(".nav-menu")); });
     document.addEventListener("focusin", function (event) { closeMenus(event.target.closest && event.target.closest(".nav-menu")); });
-    document.addEventListener("keydown", function (event) { if (event.key === "Escape") closeMenus(null); });
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
+      closeMenus(null);
+      // Escape also closes the phone menu and hands focus back to its button.
+      if (nav.classList.contains("nav-open")) {
+        nav.classList.remove("nav-open");
+        button.setAttribute("aria-expanded", "false");
+        button.focus();
+      }
+    });
   }
 
   var toastTimer = null;
@@ -528,7 +537,10 @@ export const CLIENT_JS = String.raw`
 
       items.forEach(function (item) {
         var matchesCategory = activeFilter === "all" || item.getAttribute("data-category") === activeFilter;
-        var matchesTerm = !term || item.getAttribute("data-name").indexOf(term) !== -1;
+        // Search looks at the name first, then the category and description,
+        // so "acne" finds the acne products, not only ones with acne in the name.
+        var haystack = item.getAttribute("data-search") || item.getAttribute("data-name");
+        var matchesTerm = !term || haystack.indexOf(term) !== -1;
         var show = matchesCategory && matchesTerm;
         item.hidden = !show;
         if (show) visible++;
@@ -1417,6 +1429,7 @@ export const CLIENT_JS = String.raw`
     var section = document.querySelector("[data-bag-extras]");
     if (!section) return;
     var cards = Array.prototype.slice.call(section.querySelectorAll("[data-rail-variation]"));
+    var title = section.querySelector("[data-bag-extras-title]");
     function paint() {
       var cart = readCart();
       var inBag = {};
@@ -1427,17 +1440,33 @@ export const CLIENT_JS = String.raw`
         card.hidden = !show;
         if (show) shown++;
       });
-      section.hidden = !cart.length || !shown;
+      // An empty bag shows the same row as a place to start.
+      if (title) title.innerHTML = cart.length ? "Add one <em>more?</em>" : "Start with a <em>best seller</em>";
+      section.hidden = !shown;
     }
     paint();
     document.addEventListener("cart:change", paint);
   }
 
   // The search icon in the phone header opens the shop with search ready.
+  // Already on the shop, the icon only changes the #hash and the page does not
+  // reload, so the tap itself focuses the box (that also opens the phone keyboard).
   function initShopSearchLink() {
-    if (location.hash !== "#search") return;
     var input = document.getElementById("shop-search-input");
-    if (input) input.focus();
+    if (!input) return;
+    function focusSearch() {
+      var controls = input.closest(".shop-controls") || input;
+      controls.scrollIntoView({ block: "start" });
+      input.focus({ preventScroll: true });
+    }
+    if (location.hash === "#search") focusSearch();
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest('a[href$="#search"]');
+      if (!link || link.pathname !== location.pathname) return;
+      event.preventDefault();
+      if (location.hash !== "#search") history.replaceState(null, "", "#search");
+      focusSearch();
+    });
   }
 
   /* ---------------------------------------------------------------- boot */

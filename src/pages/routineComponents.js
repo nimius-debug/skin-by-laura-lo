@@ -123,9 +123,9 @@ export function routineDialog(resolved) {
           <label class="routine-audit-opt">
             <input type="checkbox" data-routine-audit-checkbox checked />
             <span>
-              Add a complimentary <strong>Skin Audit</strong> &#8212; a virtual consultation with Laura
-              to make sure it&#8217;s working for your skin and what to adjust as you go.
-              Included free when you buy the full routine.
+              Add a free <strong>Skin Check</strong> with Laura, online. She makes sure the
+              routine works for your skin and tells you what to change.
+              Free when you buy the full routine.
             </span>
           </label>
           <div class="routine-card-footer-row">

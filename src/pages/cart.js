@@ -11,7 +11,7 @@ const EXTRA_PICKS = 12;
  */
 export function cartPage({ cfg, products = [] }) {
   // "Add one more?": best sellers, cheapest first. cart.js hides the ones
-  // already in the bag and shows the row only when the bag has something.
+  // already in the bag. An empty bag shows the row too, as a place to start.
   const extras = products.filter((product) => product.available).slice(0, EXTRA_PICKS)
     .sort((a, b) => a.priceCents - b.priceCents);
   const rules = {
@@ -39,7 +39,7 @@ export function cartPage({ cfg, products = [] }) {
 
     ${extras.length ? html`
       <section class="bag-extras section-shell" data-bag-extras hidden aria-labelledby="bag-extras-title">
-        <h2 id="bag-extras-title">Add one <em>more?</em></h2>
+        <h2 id="bag-extras-title" data-bag-extras-title>Add one <em>more?</em></h2>
         <div class="home-rail" tabindex="0" aria-label="More products, swipe for more">
           ${extras.map((product) => railCard(product))}
         </div>
@@ -48,8 +48,7 @@ export function cartPage({ cfg, products = [] }) {
 
     <template data-cart-empty-template>
       <div class="empty-cart">
-        <p class="eyebrow">Your bag</p>
-        <h1>Nothing in here <em>yet.</em></h1>
+        <h2>Nothing in here <em>yet.</em></h2>
         <p>When you find something you like, it&#8217;ll wait for you here.</p>
         <a class="button button-dark" href="/shop">Shop the shelf</a>
       </div>
