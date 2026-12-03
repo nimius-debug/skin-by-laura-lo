@@ -850,8 +850,8 @@ html.result-viewer-open { overflow: hidden; }
 /* Motion is a courtesy, not the content. */
 @media (prefers-reduced-motion: reduce) {
   .marquee div { animation: none; }
-  .product-card, .button-dark::after, .product-gallery::before,
-  .text-link::after, .image-panel img, .product-image-wrap img,
+  .product-card, .product-gallery::before,
+  .image-panel img, .product-image-wrap img,
   .hero-layers {
     transition: none !important; transform: none !important;
   }
