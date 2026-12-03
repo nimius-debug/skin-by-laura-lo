@@ -1,12 +1,19 @@
 import { html, jsonScript } from "../html.js";
 import { formatMoney } from "../config.js";
+import { railCard } from "./components.js";
+
+const EXTRA_PICKS = 12;
 
 /**
  * The cart lives in localStorage, so its contents are rendered by
  * /assets/cart.js on the client. This page ships the shell plus the
  * shipping rules, so the summary can be previewed without a round trip.
  */
-export function cartPage({ cfg }) {
+export function cartPage({ cfg, products = [] }) {
+  // "Add one more?": best sellers, cheapest first. cart.js hides the ones
+  // already in the bag and shows the row only when the bag has something.
+  const extras = products.filter((product) => product.available).slice(0, EXTRA_PICKS)
+    .sort((a, b) => a.priceCents - b.priceCents);
   const rules = {
     shippingEnabled: cfg.shippingEnabled,
     shippingFeeCents: cfg.shippingFeeCents,
@@ -29,6 +36,15 @@ export function cartPage({ cfg }) {
         </div>
       </div>
     </div>
+
+    ${extras.length ? html`
+      <section class="bag-extras section-shell" data-bag-extras hidden aria-labelledby="bag-extras-title">
+        <h2 id="bag-extras-title">Add one <em>more?</em></h2>
+        <div class="home-rail" tabindex="0" aria-label="More products, swipe for more">
+          ${extras.map((product) => railCard(product))}
+        </div>
+      </section>
+    ` : ""}
 
     <template data-cart-empty-template>
       <div class="empty-cart">

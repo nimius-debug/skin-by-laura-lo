@@ -9,7 +9,7 @@ import { THEMES } from "./themes.js";
 
 // Change this whenever the shared CSS or client bundle changes. The Worker may
 // be current while a browser still has an older asset URL in its HTTP cache.
-const ASSET_VERSION = "20261127-total-before-tax";
+const ASSET_VERSION = "20261203-phone-shop";
 
 function announcement(cfg) {
   if (!cfg.shippingEnabled) {
@@ -36,6 +36,15 @@ function header(cfg, current, promo) {
       <a class="brand" href="/" aria-label="Skin by Laura Lo home">
         <img class="brand-logo" src="/media/skin-logo.svg" alt="" width="750" height="300" />
       </a>
+      <div class="header-quick">
+        <a class="header-icon" href="/shop#search" aria-label="Search products">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+        </a>
+        <a class="header-icon header-bag" href="/cart" aria-label="Your bag">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 8h14l-1 12H6z"></path><path d="M9 8a3 3 0 0 1 6 0"></path></svg>
+          <span data-cart-count data-count="0">0</span>
+        </a>
+      </div>
       <button class="menu-button" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle menu">
         <span></span><span></span>
       </button>

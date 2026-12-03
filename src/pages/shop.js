@@ -14,10 +14,7 @@ export function shopPage({ products, connected }) {
       <div class="shop-hero section-shell">
         <div>
           <h1>The <em>shelf</em></h1>
-          <p>
-            Everything here is what Laura actually uses and recommends &#8212;
-            barrier-first formulas, chosen for real skin rather than trends.
-          </p>
+          <p>Products Laura uses and trusts. Best sellers are first.</p>
         </div>
       </div>
 
@@ -35,7 +32,7 @@ export function shopPage({ products, connected }) {
             </div>
             <div class="shop-search">
               <label class="sr-only" for="shop-search-input">Search products</label>
-              <input id="shop-search-input" type="search" placeholder="Search products" autocomplete="off" />
+              <input id="shop-search-input" type="search" placeholder="Search (try &#8220;acne&#8221; or &#8220;sunscreen&#8221;)" autocomplete="off" />
             </div>
           </div>
 
@@ -62,9 +59,9 @@ export function shopPage({ products, connected }) {
           ${resolvedRoutines.length ? html`
             <div class="shop-routines" data-shop-routines hidden>
               <p class="routines-hint">
-                Not sure where to start? Each bundle below is a complete routine, built for a specific concern.
+                Not sure what to buy? Each set has every step your skin needs.
               </p>
-              <div class="routines-grid">
+              <div class="home-rail routines-rail" tabindex="0" aria-label="Routines, swipe for more">
                 ${resolvedRoutines.map((resolved) => routineTile(resolved))}
               </div>
               ${resolvedRoutines.map((resolved) => routineDialog(resolved))}
@@ -87,8 +84,8 @@ export function shopPage({ products, connected }) {
           <h2>Not sure where to <em>start?</em></h2>
           <div>
             <p>
-              Book a treatment or a virtual consult and Laura will build the routine
-              around your skin &#8212; then you only buy what you actually need.
+              Book a visit, in Tampa or online. Laura will look at your skin and pick
+              what you need, so you only buy what works.
             </p>
             <a class="button button-dark" href="${BOOKING_URL}">Book a consult <span aria-hidden="true">&#8599;</span></a>
           </div>

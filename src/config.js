@@ -58,12 +58,12 @@ export const HERO_IMAGE = {
  */
 export const CLIENT_RESULTS = {
   images: [
-    { src: "/media/result-composite-01.webp", alt: "Five-month in-person acne bootcamp result, after above and before below" },
-    { src: "/media/result-composite-02.webp", alt: "Six-month acne bootcamp and scar revision result, after above and before below" },
-    { src: "/media/result-composite-03.webp", alt: "Six-month acne bootcamp result, after above and before below" },
-    { src: "/media/result-composite-04.webp", alt: "Client skin transformation, after above and before below" },
-    { src: "/media/result-composite-05.webp", alt: "Three-month in-person acne bootcamp result, after above and before below" },
-    { src: "/media/result-composite-06.webp", alt: "One-month virtual acne rosacea result, after above and before below" },
+    { src: "/media/result-composite-01.webp", alt: "Five-month in-person acne bootcamp result, after above and before below", label: "5 months of acne care" },
+    { src: "/media/result-composite-02.webp", alt: "Six-month acne bootcamp and scar revision result, after above and before below", label: "6 months: acne and scars" },
+    { src: "/media/result-composite-03.webp", alt: "Six-month acne bootcamp result, after above and before below", label: "6 months of acne care" },
+    { src: "/media/result-composite-04.webp", alt: "Client skin transformation, after above and before below", label: "Clearer, calmer skin" },
+    { src: "/media/result-composite-05.webp", alt: "Three-month in-person acne bootcamp result, after above and before below", label: "3 months of acne care" },
+    { src: "/media/result-composite-06.webp", alt: "One-month virtual acne rosacea result, after above and before below", label: "1 month online: acne and redness" },
   ],
   caption: "Real client results",
 };
