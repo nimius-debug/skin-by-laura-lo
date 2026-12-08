@@ -1705,6 +1705,65 @@ h1 em, h2 em { font-weight: 400; }
   .shop-search { min-width: 220px; }
 }
 
+
+/* About me: Laura's story (Dec 2026). A reading page: one narrow column,
+   a pull quote band, and a warm sign-off. */
+.home-about-quote { max-width: 520px; margin: 0 0 22px; padding-left: 16px; border-left: 2px solid var(--brass); font-family: var(--font-serif); font-size: 21px; line-height: 1.35; }
+.home-about-quote em { color: var(--clay); }
+.about-hero { padding-block: 56px 72px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 8%; align-items: center; }
+.about-hero h1 { margin: 0 0 20px; font-size: clamp(44px, 5.4vw, 76px); line-height: 1.02; }
+.about-hero-lede { max-width: 540px; margin: 0 0 26px; color: var(--muted); font-size: 19px; line-height: 1.6; }
+.about-hero-photo { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; }
+.about-story { max-width: 680px; padding-block: 24px 40px; }
+.about-story section { padding-block: 36px; }
+.about-story section + section { border-top: 1px solid var(--line); }
+.about-story-label { margin: 0 0 10px; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--clay-deep); }
+.about-story h2 { margin: 0 0 20px; font-size: clamp(32px, 3.6vw, 46px); line-height: 1.08; }
+.about-story p:not(.about-story-label) { margin: 0 0 16px; color: var(--muted); font-size: 18px; line-height: 1.75; }
+.about-story strong { color: var(--ink); font-weight: 600; }
+.about-quote { margin: 24px 0; padding-block: 80px; background: var(--ink); color: var(--on-dark); text-align: center; }
+.about-quote blockquote { margin: 0 auto; }
+.about-quote p { max-width: 900px; margin: 0 auto 18px; font-family: var(--font-serif); font-size: clamp(40px, 5.4vw, 72px); line-height: 1.05; letter-spacing: -.02em; }
+.about-quote em { color: var(--brass-hi); }
+.about-quote figcaption { color: var(--on-dark-muted); font-size: 16px; }
+.about-path { margin: 26px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; counter-reset: none; }
+.about-path li { position: relative; padding: 18px 16px; background: var(--white); border-radius: 4px; font-family: var(--font-serif); font-size: 19px; line-height: 1.25; }
+.about-path li span { display: block; margin-bottom: 6px; font-family: var(--font-sans); font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--clay-deep); }
+.about-path li:last-child { background: var(--ink); color: var(--on-dark); }
+.about-path li:last-child span { color: var(--brass-hi); }
+.about-welcome { padding-block: 40px 90px; }
+.about-welcome-card { max-width: 820px; margin: 0 auto; padding: 56px; background: var(--panel-stone); border-radius: 4px; text-align: center; }
+.about-welcome-card h2 { margin: 0 0 18px; font-size: clamp(36px, 4.4vw, 58px); }
+.about-welcome-card > p { max-width: 600px; margin: 0 auto 18px; color: var(--muted); font-size: 18px; line-height: 1.7; }
+.about-signoff { font-family: var(--font-serif); font-style: italic; font-size: 22px; color: var(--ink) !important; }
+.about-signoff span { display: block; margin-top: 4px; font-size: 40px; color: var(--clay); }
+.about-welcome-card .button-row { justify-content: center; margin-top: 26px; gap: 22px; }
+.about-visit { padding-block: 70px 110px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 7%; align-items: start; border-top: 1px solid var(--line); }
+.about-visit .numbered-list p { font-size: 15px; }
+.about-visit-card { padding: 36px; background: var(--white); border-radius: 4px; }
+.about-visit-card h2 { margin: 0 0 14px; font-size: 34px; }
+.about-visit-card p { color: var(--muted); line-height: 1.6; }
+.about-visit-card .hours-list { margin-bottom: 20px; }
+@media (max-width: 760px) {
+  .home-about-inner { grid-template-areas: "photo head" "text text" "quote quote" "link link"; }
+  .home-about-quote { grid-area: quote; font-size: 19px; }
+  .about-hero { grid-template-columns: 1fr; gap: 28px; padding-block: 28px 36px; }
+  .about-hero h1 { font-size: 40px; }
+  .about-hero-lede { font-size: 17px; }
+  .about-story section { padding-block: 28px; }
+  .about-story h2 { font-size: 30px; }
+  .about-story p:not(.about-story-label) { font-size: 17px; }
+  .about-quote { padding-block: 56px; }
+  .about-quote p { font-size: 36px; }
+  .about-path { grid-template-columns: 1fr; }
+  .about-welcome { padding-block: 24px 56px; }
+  .about-welcome-card { padding: 36px 22px; }
+  .about-welcome-card h2 { font-size: 34px; }
+  .about-welcome-card > p { font-size: 17px; }
+  .about-visit { grid-template-columns: 1fr; gap: 36px; padding-block: 48px 72px; }
+  .about-visit-card { padding: 26px 20px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .home-sticky, .buy-sticky { transition: none; }
 }

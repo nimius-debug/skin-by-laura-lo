@@ -5,75 +5,84 @@ import {
 } from "../config.js";
 
 export function aboutPage() {
+  // Laura's story in her own words (Dec 2026), lightly edited for clarity.
   return html`
-    <div class="content-page section-shell">
-      <div class="content-hero">
-        <p class="eyebrow">About</p>
-        <h1>Skin that feels like <em>yours</em> again.</h1>
-        <p>
-          Laura Lo is a licensed esthetician in Tampa, Florida, working with
-          Korean-infused treatment methods and a barrier-first philosophy.
-        </p>
-      </div>
+    <div class="about-page">
+      <section class="about-hero section-shell">
+        <div class="about-hero-copy">
+          <p class="eyebrow">About me</p>
+          <h1>I know what it&#8217;s like to <em>fight your skin.</em></h1>
+          <p class="about-hero-lede">I&#8217;m Laura Lo, a licensed esthetician in Tampa. I had acne for years. Healing it changed my life, and now I help you heal yours.</p>
+          <a class="text-link" href="#story">Read my story <span aria-hidden="true">&#8595;</span></a>
+        </div>
+        <img class="about-hero-photo" src="/media/laura-about.webp"
+             alt="Laura Lo in her Tampa studio, holding two Mixi serums" width="672" height="840" />
+      </section>
 
-      <section class="content-split">
-        <h2>Why barrier <em>first</em></h2>
-        <div>
-          <p>
-            Most skin that arrives here has been over-treated rather than
-            under-treated &#8212; too many actives, too fast, layered on a barrier
-            that was already struggling. The redness, the stinging, the breakouts
-            that will not settle: often that is a barrier problem wearing a
-            different costume.
-          </p>
-          <p>
-            So the first job is always to calm things down and rebuild tolerance.
-            Only once skin is steady does it make sense to push on pigment, texture
-            or fine lines. It is slower on paper and considerably faster in practice.
-          </p>
+      <article class="about-story section-shell" id="story">
+        <section>
+          <p class="about-story-label">Why I started</p>
+          <h2>Every skin is its own <em>puzzle.</em></h2>
+          <p>I started my skin studio because I wanted to think about skin differently, with a plan made just for you.</p>
+          <p>Skin is complex. So many things, inside and outside your body, change how it acts. I look at each person&#8217;s skin as their own puzzle: the right treatments and the right home care, put together for their dream skin. It sounds crazy, but I love it.</p>
+        </section>
+
+        <section>
+          <p class="about-story-label">My own skin</p>
+          <h2>Acne was my <em>constant battle.</em></h2>
+          <p>My passion was born from years of fighting my own skin. I had acne all through my teens. Then teen acne turned into adult acne, made worse by a birth control that was wrong for me. It became painful cystic acne.</p>
+          <p>The road to recovery is where I fell in love with skin and with Korean skincare. The idea that changed everything: <strong>heal your skin, don&#8217;t attack it</strong> with harsh exfoliants.</p>
+        </section>
+      </article>
+
+      <figure class="about-quote">
+        <blockquote class="section-shell">
+          <p>&#8220;Heal your skin. <em>Don&#8217;t attack it.</em>&#8221;</p>
+          <figcaption>The idea behind every facial and every routine I build.</figcaption>
+        </blockquote>
+      </figure>
+
+      <article class="about-story section-shell">
+        <section>
+          <p class="about-story-label">A new path</p>
+          <h2>From finance to <em>facials.</em></h2>
+          <p>Soon after, I found out I could turn this passion into a career. So I made a full 180.</p>
+          <ol class="about-path">
+            <li><span>Then</span>Operations in finance</li>
+            <li><span>Next</span>Licensed esthetician</li>
+            <li><span>Now</span>Owner of Skin by Laura Lo</li>
+          </ol>
+        </section>
+      </article>
+
+      <section class="about-welcome section-shell">
+        <div class="about-welcome-card">
+          <h2>Come as <em>you are.</em></h2>
+          <p>Whatever your skin is doing right now, you don&#8217;t have to figure it out alone. I&#8217;ve been there. Come in, tell me your story, and we&#8217;ll build a plan that fits your skin and your life.</p>
+          <p class="about-signoff">I can&#8217;t wait to meet you.<span>Laura</span></p>
+          <div class="button-row">
+            <a class="button button-dark" href="${BOOKING_URL}">Book a facial <span aria-hidden="true">&#8599;</span></a>
+            <a class="text-link" href="/#routines">Or find your routine <span aria-hidden="true">&#8594;</span></a>
+          </div>
         </div>
       </section>
 
-      <section class="content-split">
-        <h2>How a visit <em>goes</em></h2>
+      <section class="about-visit section-shell">
         <div>
-          <ul class="numbered-list">
-            <li>
-              <span>01</span>
-              <div>
-                <h3>We talk first</h3>
-                <p>What you use now, what has flared, what you can realistically keep up with at home.</p>
-              </div>
-            </li>
-            <li>
-              <span>02</span>
-              <div>
-                <h3>Treatment, adjusted live</h3>
-                <p>The plan adapts to how your skin responds on the day, not to a fixed protocol.</p>
-              </div>
-            </li>
-            <li>
-              <span>03</span>
-              <div>
-                <h3>A routine you can hold</h3>
-                <p>A short, specific home routine &#8212; and honest guidance on what you do not need to buy.</p>
-              </div>
-            </li>
-          </ul>
+          <p class="about-story-label">How a visit goes</p>
+          <ol class="numbered-list">
+            <li><span>01</span><div><h3>We talk first</h3><p>What you use now, what has flared up, and what you can keep up with at home.</p></div></li>
+            <li><span>02</span><div><h3>Your facial, adjusted as we go</h3><p>I change the plan to fit how your skin acts that day.</p></div></li>
+            <li><span>03</span><div><h3>A routine you can keep</h3><p>A short home routine, and honest advice on what you don&#8217;t need to buy.</p></div></li>
+          </ol>
         </div>
-      </section>
-
-      <section class="content-split">
-        <h2>Come <em>say hi</em></h2>
-        <div>
+        <div class="about-visit-card">
+          <h2>Come <em>say hi</em></h2>
           <p>${STUDIO.street}, ${STUDIO.suite}<br />${STUDIO.city}, ${STUDIO.state} ${STUDIO.zip}</p>
           <ul class="hours-list">
             ${HOURS.map(([day, time]) => html`<li><strong>${day}</strong><span>${time}</span></li>`)}
           </ul>
-          <div class="button-row" style="margin-top:34px">
-            <a class="button button-dark" href="${BOOKING_URL}">Book an appointment <span aria-hidden="true">&#8599;</span></a>
-            <a class="text-link" href="${STUDIO.mapsUrl}">Directions <span aria-hidden="true">&#8594;</span></a>
-          </div>
+          <a class="text-link" href="${STUDIO.mapsUrl}">Directions <span aria-hidden="true">&#8594;</span></a>
         </div>
       </section>
     </div>
