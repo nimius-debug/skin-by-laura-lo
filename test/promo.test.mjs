@@ -18,7 +18,7 @@ assert.deepEqual(promo, {
   until: "Through Sun, Nov 1",
   untilLong: "through Sunday, November 1",
   shopLabel: "Shop masks",
-  href: "/shop?category=Masks",
+  href: "/shop/masks",
   spooky: true,
 });
 
@@ -40,7 +40,7 @@ assert.equal(promoBanner(null), "");
 
 // Markup: one accessible line for screen readers, the moving copy hidden from them.
 const markup = toString(promoBanner(salePromo(masks)));
-assert.match(markup, /<a class="promo-link" href="\/shop\?category=Masks">/);
+assert.match(markup, /<a class="promo-link" href="\/shop\/masks">/);
 assert.match(markup, /<span class="sr-only">Halloweek Mask Sale: 15% off every mask through Sunday, November 1\. Shop masks\.<\/span>/);
 assert.match(markup, /class="promo-marquee" aria-hidden="true"/);
 assert.match(markup, /data-promo-pause hidden/, "the pause button only appears once the script can run it");

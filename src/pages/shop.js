@@ -1,13 +1,29 @@
-import { html, jsonScript } from "../html.js";
+import { html, raw, jsonScript } from "../html.js";
 import { productCard, squareNotice } from "./components.js";
-import { routineTile, routineDialog } from "./routineComponents.js";
+import { routineTile, routineDialog, SHARE_ICON } from "./routineComponents.js";
 import { BOOKING_URL } from "../config.js";
 import { ROUTINES, resolveRoutine } from "../routines.js";
+import { shopCategories, categoryPath, ROUTINES_SLUG } from "../shop-categories.js";
 
-export function shopPage({ products, connected }) {
-  const categories = [...new Set(products.map((product) => product.category))].sort();
+/**
+ * `view` is what the page opens on: "" for All, a category slug, or
+ * "routines". It's rendered already picked, so a shared /shop/<slug> link
+ * shows the right products straight away, even before the script runs.
+ */
+export function shopPage({ products, connected, view = "" }) {
+  const categories = shopCategories(products);
   const resolvedRoutines = ROUTINES.map((routine) => resolveRoutine(routine, products))
     .filter((resolved) => resolved.items.length);
+  const showRoutines = view === ROUTINES_SLUG && resolvedRoutines.length > 0;
+  const activeCategory = showRoutines ? null : categories.find((category) => category.slug === view) || null;
+  const visibleCount = activeCategory ? activeCategory.count : products.length;
+  const pill = (label, slug, extra = "") => {
+    const active = showRoutines ? slug === ROUTINES_SLUG : (activeCategory ? activeCategory.slug : "") === slug;
+    return html`<a href="${categoryPath(slug)}" class="${[extra, active ? "active" : ""].filter(Boolean).join(" ")}"
+      ${slug === ROUTINES_SLUG ? html`data-view-routines` : html`data-filter="${slug ? label : "all"}"`}
+      data-slug="${slug}" data-title="${slug ? `${label} · Shop` : "Shop"}"
+      aria-current="${active ? "page" : "false"}">${label}</a>`;
+  };
 
   return html`
     <div class="shop-page">
@@ -24,23 +40,26 @@ export function shopPage({ products, connected }) {
         ${products.length ? html`
           <div class="shop-controls">
             <div class="filter-pills" role="group" aria-label="Filter by category">
-              <button type="button" class="active" data-filter="all">All</button>
-              ${categories.map((category) => html`<button type="button" data-filter="${category}">${category}</button>`)}
-              ${resolvedRoutines.length ? html`
-                <button type="button" class="filter-pill-routines" data-view-routines>Routines</button>
-              ` : ""}
+              ${pill("All", "")}
+              ${categories.map((category) => pill(category.name, category.slug))}
+              ${resolvedRoutines.length ? pill("Routines", ROUTINES_SLUG, "filter-pill-routines") : ""}
             </div>
-            <div class="shop-search">
+            <div class="shop-search"${showRoutines ? raw(" hidden") : ""}>
               <label class="sr-only" for="shop-search-input">Search products</label>
               <input id="shop-search-input" type="search" placeholder="Search, like &#8220;acne&#8221;" autocomplete="off" />
             </div>
           </div>
 
-          <p class="shop-count" data-shop-count>${products.length} product${products.length === 1 ? "" : "s"}</p>
+          <div class="shop-count-row">
+            <p class="shop-count" data-shop-count${showRoutines ? raw(" hidden") : ""}>${visibleCount} product${visibleCount === 1 ? "" : "s"}</p>
+            <button type="button" class="shop-share" data-shop-share>
+              ${raw(SHARE_ICON)}<span data-share-label>Share</span>
+            </button>
+          </div>
 
-          <div class="product-grid shop-product-grid" data-product-grid>
+          <div class="product-grid shop-product-grid" data-product-grid${showRoutines ? raw(" hidden") : ""}>
             ${products.map((product) => html`
-              <div data-product-item
+              <div data-product-item${showRoutines || !activeCategory || product.category === activeCategory.name ? "" : raw(" hidden")}
                    data-category="${product.category}"
                    data-name="${product.name.toLowerCase()}"
                    data-search="${`${product.name} ${product.category || ""} ${product.description || ""}`.toLowerCase()}">
@@ -58,7 +77,7 @@ export function shopPage({ products, connected }) {
           </div>
 
           ${resolvedRoutines.length ? html`
-            <div class="shop-routines" data-shop-routines hidden>
+            <div class="shop-routines" data-shop-routines${showRoutines ? "" : raw(" hidden")}>
               <p class="routines-hint">
                 Not sure what to buy? Each set has every step your skin needs.
               </p>
@@ -96,3 +115,4 @@ export function shopPage({ products, connected }) {
     <script>window.__SHOP_READY__ = ${jsonScript(true)};</script>
   `;
 }
+

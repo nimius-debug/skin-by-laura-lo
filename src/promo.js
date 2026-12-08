@@ -3,6 +3,7 @@
 // it appears when a sale starts in the dashboard and disappears when it ends.
 
 import { html, raw } from "./html.js";
+import { categoryPath, categorySlug } from "./shop-categories.js";
 
 // Sale names that get the Halloween look instead of the everyday brass one.
 const SPOOKY_NAME = /hallo|spook|witch|pumpkin|fright|haunt|\bboo\b|trick or treat/i;
@@ -49,7 +50,7 @@ export function salePromo(products) {
     const noun = category.toLowerCase();
     what = wholeCategory ? `every ${noun.replace(/s$/, "")}` : `select ${noun}`;
     shopLabel = `Shop ${noun}`;
-    href = `/shop?category=${encodeURIComponent(category)}`;
+    href = categoryPath(categorySlug(category));
   } else {
     what = "select favorites";
     shopLabel = "Shop the sale";
