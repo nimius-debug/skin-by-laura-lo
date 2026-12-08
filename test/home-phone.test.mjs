@@ -26,7 +26,7 @@ assert.equal((home.match(/class="button button-dark home-hero-main"/g) || []).le
 for (const routine of ROUTINES) {
   assert.match(home, new RegExp(`class="need-button"[^>]*data-routine-open="${routine.slug}"`), `${routine.need} opens its routine`);
 }
-assert.match(home, /href="\/shop\?category=Sunscreen"/, "Sunscreen opens the shop's sunscreen filter");
+assert.match(home, /href="\/shop\/sunscreen"/, "Sunscreen opens the shop's sunscreen filter");
 console.log("PASS  each skin need button opens its routine");
 
 assert.equal((home.match(/class="rail-card"/g) || []).length, 8, "eight best sellers");

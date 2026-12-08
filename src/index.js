@@ -12,6 +12,7 @@ import { readSubmission } from "./forms/engine.js";
 import { saveSubmission } from "./admin/forms.js";
 import { homePage } from "./pages/home.js";
 import { shopPage } from "./pages/shop.js";
+import { shopCategories, findShopCategory, ROUTINES_SLUG } from "./shop-categories.js";
 import { productPage } from "./pages/product.js";
 import { cartPage, thankYouPage } from "./pages/cart.js";
 import { checkerPage, ingredientPage, hasIngredientPage } from "./pages/ingredients.js";
@@ -286,7 +287,7 @@ async function route(request, env, state) {
       const stripped = path.replace(/\/+$/, "") || "/";
       const legacyProduct = LEGACY_PRODUCT_REDIRECTS.get(stripped);
       if (legacyProduct) return redirect(legacyProduct + url.search);
-      if (stripped.startsWith("/product-category/")) return redirect("/shop" + url.search);
+      if (stripped.startsWith("/product-category/")) return redirect(stripped + url.search);
       const legacy = LEGACY_REDIRECTS.get(stripped);
       if (legacy && legacy !== stripped) return redirect(legacy + url.search);
       return redirect(stripped + url.search);
@@ -345,7 +346,6 @@ async function route(request, env, state) {
 
     // ------------------------------------------------------------ legacy
     if (path === "/booking" || path.startsWith("/booking/")) return redirect(BOOKING_URL, 302);
-    if (path.startsWith("/product-category/")) return redirect("/shop");
     const legacyProduct = LEGACY_PRODUCT_REDIRECTS.get(path);
     if (legacyProduct) return redirect(legacyProduct + url.search);
     const legacy = LEGACY_REDIRECTS.get(path);
@@ -360,6 +360,14 @@ async function route(request, env, state) {
     // The sale banner rides on the same cached catalog the shop reads, so it
     // starts and stops with the sale in Square.
     const catalog = await loadCatalog(env, cfg);
+
+    // Old WordPress category links go to that category's shop link when the
+    // name still matches a Square category, otherwise to the whole shop.
+    if (path.startsWith("/product-category/")) {
+      const legacySlug = decodeURIComponent(path.slice("/product-category/".length)).split("/").filter(Boolean).pop();
+      const match = findShopCategory(catalog.products, legacySlug);
+      return redirect(match ? match.path : "/shop", match ? 302 : 301);
+    }
     const promo = salePromo(catalog.products);
 
     if (path === "/") {
@@ -462,9 +470,42 @@ async function route(request, env, state) {
 
     if (path === "/shop") {
       const { products, connected } = catalog;
+      // Old /shop?category=Masks links (sale banner, emails) move to the
+      // category's own link, so the address can be shared as-is.
+      const wanted = url.searchParams.get("category");
+      if (wanted) {
+        const match = findShopCategory(products, wanted);
+        const rest = new URLSearchParams(url.search);
+        rest.delete("category");
+        const query = rest.toString();
+        return redirect(`${match ? match.path : "/shop"}${query ? `?${query}` : ""}`, 302);
+      }
       return htmlResponse(page({ promo,
         title: "Shop", body: shopPage({ products, connected }), cfg, current: "/shop", canonical,
         description: "Barrier-first skincare hand-picked by Laura Lo, shipped nationwide or collected in Tampa.",
+      }), { cacheSeconds: 60 });
+    }
+
+    // A category's own link: the shop with that category already picked,
+    // and the category's name and best seller's photo as the link preview.
+    if (path.startsWith("/shop/")) {
+      const { products, connected } = catalog;
+      const slug = decodeURIComponent(path.slice("/shop/".length)).toLowerCase();
+      if (slug === ROUTINES_SLUG) {
+        return htmlResponse(page({ promo,
+          title: "Routines · Shop", body: shopPage({ products, connected, view: ROUTINES_SLUG }), cfg, current: "/shop", canonical,
+          description: "Not sure what to buy? Each routine from Laura Lo has every step your skin needs.",
+          image: ROUTINES.map((routine) => routineShareImage(resolveRoutine(routine, products))).find(Boolean) || "",
+        }), { cacheSeconds: 60 });
+      }
+      const category = shopCategories(products).find((entry) => entry.slug === slug);
+      if (!category) return redirect("/shop", 302);
+      return htmlResponse(page({ promo,
+        title: `${category.name} · Shop`,
+        body: shopPage({ products, connected, view: category.slug }), cfg, current: "/shop",
+        canonical: `${cfg.siteUrl}${category.path}`,
+        description: `${category.name} hand-picked by Laura Lo: ${category.count} product${category.count === 1 ? "" : "s"}, shipped nationwide or collected in Tampa.`,
+        image: category.image,
       }), { cacheSeconds: 60 });
     }
 
@@ -579,6 +620,7 @@ async function route(request, env, state) {
     if (path === "/sitemap.xml") {
       const { products } = catalog;
       const paths = ["/", "/about", "/treatments", "/shop", "/ingredients", "/gallery", "/terms", "/privacy"]
+        .concat(shopCategories(products).map((category) => category.path))
         .concat(ROUTINES.map((routine) => routinePath(routine.slug)))
         .concat([...shopIngredientIndex(products).ingredients.keys()].map((slug) => `/ingredients/${slug}`))
         .concat(products.map((product) => `/product/${product.slug}`));

@@ -319,6 +319,54 @@ export const CLIENT_JS = String.raw`
     });
   }
 
+  /* ------------------------------------------------------------ sharing */
+
+  function flashShareLabel(button, text) {
+    var label = button.querySelector("[data-routine-share-label], [data-share-label]") || button;
+    if (!button.hasAttribute("data-label")) button.setAttribute("data-label", label.textContent);
+    label.textContent = text;
+    button.classList.add("is-copied");
+    clearTimeout(button._shareTimer);
+    button._shareTimer = setTimeout(function () {
+      label.textContent = button.getAttribute("data-label");
+      button.classList.remove("is-copied");
+    }, 2500);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      (document.querySelector("dialog[open]") || document.body).appendChild(area);
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (error) { ok = false; }
+      area.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+
+  // Phones (and Safari on Mac) open the system share sheet; everywhere
+  // else the link is copied and the button says so.
+  function shareLink(button, url, title, text) {
+    var data = { title: title || document.title, text: text || "", url: url };
+    if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+      navigator.share(data).catch(function (error) {
+        if (error && error.name === "AbortError") return;
+        copyText(url).then(function () { flashShareLabel(button, "Link copied"); });
+      });
+      return;
+    }
+    copyText(url).then(
+      function () { flashShareLabel(button, "Link copied"); },
+      function () { window.prompt("Copy this link:", url); }
+    );
+  }
+
   /* --------------------------------------------------------- routines */
 
   // Routines render as plain shop-style tiles; clicking one opens a native
@@ -393,53 +441,10 @@ export const CLIENT_JS = String.raw`
       return location.origin + (dialog.getAttribute("data-routine-path") || "/");
     }
 
-    function flashShareLabel(button, text) {
-      var label = button.querySelector("[data-routine-share-label]") || button;
-      if (!button.hasAttribute("data-label")) button.setAttribute("data-label", label.textContent);
-      label.textContent = text;
-      button.classList.add("is-copied");
-      clearTimeout(button._shareTimer);
-      button._shareTimer = setTimeout(function () {
-        label.textContent = button.getAttribute("data-label");
-        button.classList.remove("is-copied");
-      }, 2500);
-    }
-
-    function copyText(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
-      return new Promise(function (resolve, reject) {
-        var area = document.createElement("textarea");
-        area.value = text;
-        area.setAttribute("readonly", "");
-        area.style.position = "fixed";
-        area.style.opacity = "0";
-        (document.querySelector("dialog[open]") || document.body).appendChild(area);
-        area.select();
-        var ok = false;
-        try { ok = document.execCommand("copy"); } catch (error) { ok = false; }
-        area.remove();
-        if (ok) resolve(); else reject(new Error("copy failed"));
-      });
-    }
-
-    // Phones (and Safari on Mac) open the system share sheet; everywhere
-    // else the link is copied and the button says so.
     function shareRoutine(button) {
       var dialog = button.closest("[data-routine]");
       if (!dialog) return;
-      var url = routineUrl(dialog);
-      var data = { title: button.getAttribute("data-share-title") || document.title, text: button.getAttribute("data-share-text") || "", url: url };
-      if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
-        navigator.share(data).catch(function (error) {
-          if (error && error.name === "AbortError") return;
-          copyText(url).then(function () { flashShareLabel(button, "Link copied"); });
-        });
-        return;
-      }
-      copyText(url).then(
-        function () { flashShareLabel(button, "Link copied"); },
-        function () { window.prompt("Copy this link:", url); }
-      );
+      shareLink(button, routineUrl(dialog), button.getAttribute("data-share-title"), button.getAttribute("data-share-text"));
     }
 
     // Arriving from a routine link opens that routine straight away.
@@ -517,6 +522,10 @@ export const CLIENT_JS = String.raw`
 
   /* ------------------------------------------------------------ shop page */
 
+  // Every pill is a real link (/shop/<category-slug>, /shop/routines), so
+  // the page arrives with the right pill already picked. Here a tap switches
+  // the view in place and moves the address to the pill's link, so the
+  // address can be copied or shared, and Back/Forward step through the pills.
   function initShopFilters() {
     var grid = document.querySelector("[data-product-grid]");
     if (!grid) return;
@@ -524,11 +533,13 @@ export const CLIENT_JS = String.raw`
     var items = Array.prototype.slice.call(grid.querySelectorAll("[data-product-item]"));
     var pills = Array.prototype.slice.call(document.querySelectorAll("[data-filter]"));
     var routinesPill = document.querySelector("[data-view-routines]");
+    var allPills = pills.concat(routinesPill ? [routinesPill] : []);
     var routinesPanel = document.querySelector("[data-shop-routines]");
     var search = document.getElementById("shop-search-input");
     var searchWrap = document.querySelector(".shop-search");
     var countLabel = document.querySelector("[data-shop-count]");
     var emptyState = document.querySelector("[data-shop-empty]");
+    var shareButton = document.querySelector("[data-shop-share]");
     var activeFilter = "all";
 
     function apply() {
@@ -569,43 +580,85 @@ export const CLIENT_JS = String.raw`
       if (routinesPanel) routinesPanel.hidden = false;
     }
 
-    pills.forEach(function (pill) {
-      pill.addEventListener("click", function () {
-        pills.forEach(function (other) { other.classList.remove("active"); });
-        if (routinesPill) routinesPill.classList.remove("active");
-        pill.classList.add("active");
+    function pillForPath(pathname) {
+      var slug = (pathname.match(/^\/shop\/([^\/?#]+)/) || [])[1] || "";
+      return allPills.filter(function (pill) { return pill.getAttribute("data-slug") === slug; })[0] || pills[0];
+    }
+
+    function pick(pill) {
+      if (!pill) return;
+      allPills.forEach(function (other) {
+        other.classList.remove("active");
+        other.setAttribute("aria-current", "false");
+      });
+      pill.classList.add("active");
+      pill.setAttribute("aria-current", "page");
+      var title = pill.getAttribute("data-title");
+      if (title) document.title = title + " · Skin by Laura Lo";
+      if (pill === routinesPill) {
+        showRoutines();
+      } else {
         activeFilter = pill.getAttribute("data-filter");
         showProducts();
+      }
+      revealPill(pill);
+    }
+
+    // On phones the pill row scrolls sideways; keep the picked pill in view,
+    // including when a shared link opens on a pill far down the row.
+    function revealPill(pill) {
+      var row = pill && pill.parentElement;
+      if (!row || row.scrollWidth <= row.clientWidth) return;
+      var left = pill.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft;
+      if (left < row.scrollLeft || left + pill.offsetWidth > row.scrollLeft + row.clientWidth) {
+        row.scrollLeft = left - 15;
+      }
+    }
+
+    allPills.forEach(function (pill) {
+      pill.addEventListener("click", function (event) {
+        // Cmd/Ctrl-click and middle-click still open the link in a new tab.
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return;
+        event.preventDefault();
+        var path = pill.getAttribute("href");
+        if (window.history && history.pushState && location.pathname !== path) {
+          history.pushState({ shopPath: path }, "", path + location.hash);
+        }
+        pick(pill);
       });
     });
 
-    if (routinesPill) {
-      routinesPill.addEventListener("click", function () {
-        pills.forEach(function (other) { other.classList.remove("active"); });
-        routinesPill.classList.add("active");
-        showRoutines();
-      });
-    }
+    window.addEventListener("popstate", function () {
+      if (location.pathname === "/shop" || location.pathname.indexOf("/shop/") === 0) {
+        pick(pillForPath(location.pathname));
+      }
+    });
 
     if (search) search.addEventListener("input", apply);
 
-    // /shop?category=Masks (the sale banner's link) opens on that category.
-    var wanted = new URLSearchParams(window.location.search).get("category");
-    if (wanted) {
-      var match = pills.filter(function (pill) {
-        return pill.getAttribute("data-filter").toLowerCase() === wanted.toLowerCase();
-      })[0];
-      if (match) match.click();
-    }
+    // The page arrives with the pill already picked; this only syncs the
+    // script's own state (and covers a cached copy of an older page).
+    var initial = allPills.filter(function (pill) { return pill.classList.contains("active"); })[0];
+    if (initial && initial !== routinesPill) activeFilter = initial.getAttribute("data-filter");
+    if (initial && search && search.value) apply();
+    revealPill(initial);
+
+    if (shareButton) shareButton.addEventListener("click", function () {
+      var active = allPills.filter(function (pill) { return pill.classList.contains("active"); })[0];
+      var path = active ? active.getAttribute("href") : "/shop";
+      var name = active && active !== pills[0] ? active.textContent.trim() : "";
+      shareLink(shareButton, location.origin + path,
+        (name ? name + " · " : "") + "Skin by Laura Lo",
+        name ? name + " hand-picked by Laura Lo." : "Skincare hand-picked by Laura Lo.");
+    });
 
     var reset = document.querySelector("[data-shop-reset]");
     if (reset) reset.addEventListener("click", function () {
       if (search) search.value = "";
-      activeFilter = "all";
-      pills.forEach(function (other) { other.classList.remove("active"); });
-      if (routinesPill) routinesPill.classList.remove("active");
-      if (pills[0]) pills[0].classList.add("active");
-      showProducts();
+      if (pills[0] && location.pathname !== "/shop" && window.history && history.pushState) {
+        history.pushState({ shopPath: "/shop" }, "", "/shop");
+      }
+      pick(pills[0]);
     });
   }
 

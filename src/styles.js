@@ -534,8 +534,8 @@ html.result-viewer-open { overflow: hidden; }
 .shop-catalog { padding-top: 45px; }
 .shop-controls { display: flex; align-items: center; justify-content: space-between; gap: 30px; margin-bottom: 22px; }
 .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
-.filter-pills button { padding: 9px 14px; border: 1px solid var(--line); border-radius: 30px; background: transparent; color: var(--muted); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
-.filter-pills button:hover, .filter-pills button.active { background: var(--inverse-bg); border-color: var(--inverse-bg); color: var(--inverse-fg); }
+.filter-pills a { padding: 9px 14px; border: 1px solid var(--line); border-radius: 30px; background: transparent; color: var(--muted); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.filter-pills a:hover, .filter-pills a.active { background: var(--inverse-bg); border-color: var(--inverse-bg); color: var(--inverse-fg); }
 /* Routines aren't a real category — a curated bundle spans several — so
    the pill that switches to them gets a distinct accent rather than
    reading as just another category among the rest. */
@@ -545,6 +545,12 @@ html.result-viewer-open { overflow: hidden; }
 .shop-search input { width: 100%; padding: 11px 5px; border: 0; outline: none; background: transparent; font-size: 12px; }
 .shop-count { margin-bottom: 32px; color: var(--muted); font-size: 9px; letter-spacing: .13em; text-transform: uppercase; }
 .shop-product-grid { row-gap: 65px; }
+/* The count sits beside a Share button that sends the picked category's link. */
+.shop-count-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
+.shop-count-row .shop-count { margin: 0; }
+.shop-share { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; margin-left: auto; padding: 0 14px; border: 1px solid var(--line); border-radius: 30px; background: transparent; color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.shop-share:hover { border-color: var(--ink); }
+.shop-share.is-copied { border-color: var(--clay-deep); color: var(--clay-deep); }
 .product-short { max-width: 250px; margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .add-button { width: 100%; margin-top: auto; padding: 12px 14px; position: relative; z-index: 1; display: flex; justify-content: space-between; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 9px; letter-spacing: .13em; text-transform: uppercase; cursor: pointer; }
 .add-button:hover { color: var(--clay-deep); }
@@ -1512,9 +1518,10 @@ img.bf-compare-stacked.bf-compare-before { bottom: 0; }
   .shop-controls { position: sticky; top: 74px; z-index: 30; gap: 8px; margin: 0 -15px 12px; padding: 10px 15px; background: var(--paper); border-bottom: 1px solid var(--line); }
   .filter-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -15px; padding-inline: 15px; }
   .filter-pills::-webkit-scrollbar { display: none; }
-  .filter-pills button { flex: 0 0 auto; }
+  .filter-pills a { flex: 0 0 auto; }
   .shop-search input { padding-block: 8px; }
   .shop-count { margin-bottom: 14px; }
+  .shop-count-row { margin-bottom: 14px; }
   .shop-product-grid { row-gap: 24px; }
   .shop-product-grid .product-short { display: none; }
   .shop-product-grid .product-info { padding: 10px 10px 8px; }
@@ -1642,7 +1649,7 @@ h1 em, h2 em { font-weight: 400; }
 .rail-card .product-price { font-size: 15px; }
 
 /* Shop */
-.filter-pills button { padding: 9px 16px; font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.filter-pills a { padding: 9px 16px; font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--ink); }
 .shop-search input { font-size: 15px; }
 .shop-count { font-size: 14px; letter-spacing: 0; text-transform: none; }
 .breadcrumbs { font-size: 13px; letter-spacing: 0; text-transform: none; }
@@ -1701,7 +1708,7 @@ h1 em, h2 em { font-weight: 400; }
   .home-hero h1 { font-size: 37px; line-height: 1.04; }
 }
 @media (min-width: 761px) {
-  .filter-pills button { padding: 8px 14px; font-size: 13.5px; }
+  .filter-pills a { padding: 8px 14px; font-size: 13.5px; }
   .shop-search { min-width: 220px; }
 }
 

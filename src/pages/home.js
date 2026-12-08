@@ -26,7 +26,7 @@ const SERVICES = [
 
 /** Shop-by-need buttons that don't open a routine. */
 const EXTRA_NEEDS = [
-  { label: "Sunscreen", href: "/shop?category=Sunscreen", category: "Sunscreen" },
+  { label: "Sunscreen", href: "/shop/sunscreen", category: "Sunscreen" },
   { label: "Shop all", href: "/shop" },
 ];
 
