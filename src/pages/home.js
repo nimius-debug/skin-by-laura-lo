@@ -7,6 +7,7 @@ import {
   STUDIO, HOURS, RATING, HERO_IMAGE, CLIENT_RESULTS,
 } from "../config.js";
 import { ROUTINES, resolveRoutine } from "../routines.js";
+import { packageSection } from "./package.js";
 
 // The homepage is built for a first-time visitor on a phone: what Laura
 // sells and what to buy first is on screen one, the story comes later.
@@ -287,6 +288,7 @@ export function homePage({ products, cfg, packages = [], notified = false }) {
     ${bestSellers(products)}
     ${routinesSection(routines)}
     ${proof()}
+    ${packageSection(packages[0] || null)}
     ${aboutMe()}
     ${skinCheck()}
     ${careAndVisit()}

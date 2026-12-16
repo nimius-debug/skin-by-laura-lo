@@ -1286,12 +1286,11 @@ export const CLIENT_JS = String.raw`
   // the way to Square's gift card page, the "email me" form and the phone
   // bar at the bottom. Every number and link already works without this.
   function initBlackFriday() {
-    var root = document.querySelector("[data-bf]");
-    if (!root) return;
-
     // Before and after sliders: drag anywhere on the photo, or use the arrow keys.
+    // Also on the everyday treatment package (src/pages/package.js), so these
+    // run on any page, not only during the campaign.
     var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    Array.prototype.forEach.call(root.querySelectorAll("[data-bf-compare]"), function (figure) {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-bf-compare]"), function (figure) {
       var frame = figure.querySelector("[data-bf-compare-frame]");
       var range = figure.querySelector("[data-bf-compare-range]");
       if (!frame || !range) return;
@@ -1342,6 +1341,9 @@ export const CLIENT_JS = String.raw`
       }, { threshold: 0.6 });
       watcher.observe(frame);
     });
+
+    var root = document.querySelector("[data-bf]");
+    if (!root) return;
 
     function pad(value) { return value < 10 ? "0" + value : String(value); }
     Array.prototype.forEach.call(root.querySelectorAll("[data-bf-countdown]"), function (clock) {

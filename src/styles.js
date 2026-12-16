@@ -1424,6 +1424,29 @@ img.bf-compare-stacked.bf-compare-before { bottom: 0; }
 .home-about-head h2 { margin: 0 0 18px; font-size: clamp(38px, 4.4vw, 58px); line-height: 1.05; }
 .home-about-text { max-width: 520px; margin: 0 0 20px; color: var(--muted); font-size: 17px; line-height: 1.7; }
 
+/* Treatment package (src/pages/package.js): before/after slider + one card */
+.home-package-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6%; align-items: center; }
+.home-package .bf-compare { margin: 0; }
+.package-card { padding: 40px 40px 32px; background: var(--cream); }
+.package-card .eyebrow { margin-bottom: 12px; }
+.package-card h2 { margin: 0 0 14px; font-size: clamp(34px, 3.6vw, 48px); line-height: 1.05; }
+.package-lede { margin: 0 0 20px; color: var(--muted); font-size: 16px; line-height: 1.6; }
+.package-includes { margin: 0 0 20px; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.package-includes li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 14.5px; }
+.package-includes b { flex: 0 0 auto; color: var(--ink); font-weight: 600; }
+.package-price { display: flex; align-items: baseline; gap: 10px; margin: 0 0 16px; font-family: var(--font-serif); font-size: 46px; line-height: 1; letter-spacing: -.03em; }
+.package-price small { font-family: var(--font-sans, inherit); font-size: 14px; letter-spacing: 0; color: var(--muted); }
+.package-cta { width: 100%; min-height: 56px; }
+.package-fine { margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; text-align: center; }
+.package-fine a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.content-page + .home-package { padding-top: 0; }
+.content-page-tail { padding-top: 0; }
+@media (max-width: 760px) {
+  .home-package-inner { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .package-card { padding: 26px 20px 22px; }
+  .package-price { font-size: 40px; }
+}
+
 /* Free Skin Check sits right under About me */
 .skin-audit-section.home-section { padding-top: 0; }
 

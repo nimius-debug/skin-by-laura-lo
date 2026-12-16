@@ -101,9 +101,9 @@ async function loadCatalog(env, cfg) {
   try {
     const all = await getCatalog(env, cfg, { includePackages: true, at: cfg.previewNow });
     const products = all.filter((product) => !product.promoPackage);
-    // The treatment package is only for sale while the campaign runs, even if
-    // its Square item is still visible afterwards.
-    const packages = cfg.campaign ? all.filter((product) => product.promoPackage) : [];
+    // The treatment package (Liquid Microneedling Series) is sold all year at
+    // whatever price its Square item has. It never appears in the shop grid.
+    const packages = all.filter((product) => product.promoPackage);
     return { products, packages, sellable: products.concat(packages), connected: true };
   } catch (error) {
     console.error("Square catalog read failed:", error.message);
@@ -597,7 +597,7 @@ async function route(request, env, state) {
 
     if (path === "/treatments") {
       return htmlResponse(page({ promo,
-        title: "Treatments", body: treatmentsPage(), cfg, current: "/treatments", canonical,
+        title: "Treatments", body: treatmentsPage({ pkg: catalog.packages[0] || null }), cfg, current: "/treatments", canonical,
         description: "Korean-infused facials, acne guidance, brows and lashes, and virtual consults in Tampa, Florida.",
       }), { cacheSeconds: 300 });
     }
