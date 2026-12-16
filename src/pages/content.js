@@ -1,4 +1,5 @@
 import { campaignTerms } from "./black-friday.js";
+import { packageSection } from "./package.js";
 import { html } from "../html.js";
 import {
   BOOKING_URL, STUDIO, HOURS, SUPPORT_EMAIL, INSTAGRAM_URL, GALLERY_IMAGES,
@@ -112,7 +113,7 @@ const TREATMENTS = [
   },
 ];
 
-export function treatmentsPage() {
+export function treatmentsPage({ pkg = null } = {}) {
   return html`
     <div class="content-page section-shell">
       <div class="content-hero">
@@ -136,8 +137,12 @@ export function treatmentsPage() {
           </li>
         `)}
       </ul>
+    </div>
 
-      <section class="product-help" style="margin-top:90px">
+    ${packageSection(pkg)}
+
+    <div class="content-page content-page-tail section-shell">
+      <section class="product-help">
         <h2>Ready when <em>you are</em></h2>
         <div>
           <p>Pick a time that works and Laura will take it from there.</p>

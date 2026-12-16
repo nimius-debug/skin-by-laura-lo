@@ -103,7 +103,7 @@ function hero(phase, pkg, now) {
  * JavaScript it rests at the halfway mark; the range input under it keeps
  * it usable from the keyboard and by screen readers.
  */
-function compareSlider(result) {
+export function compareSlider(result) {
   if (!result || !(result.stacked || (result.before && result.after))) return "";
   const layer = (side) => result.stacked
     ? html`<img src="${result.stacked}" alt="" class="bf-compare-stacked bf-compare-${side}" loading="lazy" decoding="async" draggable="false" />`

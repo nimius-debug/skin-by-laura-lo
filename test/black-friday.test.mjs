@@ -139,7 +139,11 @@ check("before Nov 23: no bar, no takeover, everyday theme, everyday hero",
   [false, false, false, true]);
 const pageBefore = await get("/black-friday", BEFORE);
 check("before Nov 23: /black-friday goes to the shop", [pageBefore.status, pageBefore.headers.get("location")], [302, "/shop"]);
-check("before Nov 23: the package can't be bought", (await checkout(PACK, BEFORE)).status, 400);
+check("before Nov 23: the package is sold at its Square price, no shipping", [(await checkout(PACK, BEFORE)).link.checkout_options.shipping_fee], [undefined]);
+check("everyday homepage: the package card at the Square price, no struck-out value or savings, with the slider",
+  [/id="microneedling-series"[\s\S]*?data-bf-compare[\s\S]*?class="package-card"[\s\S]*?Add to bag &#183; \$897/.test(homeBefore), /id="microneedling-series"[\s\S]*?(Save \$|bf-was|<s>)/.test(homeBefore)],
+  [true, false]);
+check("treatments page shows the package too", (await text("/treatments", BEFORE)).includes('class="package-card"'), true);
 const normal = await checkout(CLEANSER, BEFORE);
 check("before Nov 23: usual $10 shipping and coupon box",
   [normal.link.checkout_options.shipping_fee?.charge.amount, normal.link.checkout_options.enable_coupon], [1000, true]);
@@ -264,7 +268,7 @@ check("Dec 1: the bar, the takeover and the black theme are gone",
   [homeAfter.includes("data-campaign-banner"), homeAfter.includes("bf-home"), homeAfter.includes("data-theme="), homeAfter.includes('class="announcement"')],
   [false, false, false, true]);
 check("Dec 1: /black-friday goes to the shop", (await get("/black-friday", AFTER)).status, 302);
-check("Dec 1: the package is off sale even if still visible in Square", (await checkout(PACK, AFTER)).status, 400);
+check("Dec 1: the package stays for sale all year", (await checkout(PACK, AFTER)).status, 200);
 const after = await checkout(CLEANSER, AFTER);
 check("Dec 1: regular price, $10 shipping and the coupon box are back",
   [after.link.order.discounts, after.link.checkout_options.shipping_fee?.charge.amount, after.link.checkout_options.enable_coupon],
