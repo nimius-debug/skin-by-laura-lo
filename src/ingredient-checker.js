@@ -93,6 +93,19 @@ export function checkIngredients(names) {
 // ---------------------------------------------------------------- the shop
 
 const shopCache = new WeakMap();
+// A product's formula check, kept per review (the reviews are fixed when the
+// Worker starts). The shop index is rebuilt every time the catalog refreshes,
+// and re-checking every formula then cost more CPU than the free plan allows
+// a single request.
+const formulaChecks = new WeakMap();
+
+function formulaCheckFor(review) {
+  if (!formulaChecks.has(review)) {
+    const names = (review.ingredients || []).map((item) => item.name).filter(Boolean);
+    formulaChecks.set(review, names.length ? checkIngredients(names) : null);
+  }
+  return formulaChecks.get(review);
+}
 
 /**
  * Every shop product whose formula we have on file, checked once, and every
@@ -105,9 +118,8 @@ export function shopIngredientIndex(products) {
   for (const product of products) {
     const review = productInsightFor(product.name);
     if (!review?.hasFormula) continue;
-    const names = (review.ingredients || []).map((item) => item.name).filter(Boolean);
-    if (!names.length) continue;
-    const result = checkIngredients(names);
+    const result = formulaCheckFor(review);
+    if (!result) continue;
     checked.push({ product, result, slugs: new Set(result.ingredients.map((item) => item.slug)) });
     for (const item of result.ingredients) {
       if (!item.slug) continue;

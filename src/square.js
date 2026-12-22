@@ -457,7 +457,56 @@ function normalize({ items, images, categories }, stock, cfg, { sales = [], prod
 }
 
 // Per-isolate memo so a burst of requests on one edge node makes one Square call.
-let memo = { expires: 0, products: null };
+let memo = { expires: 0, products: null, fetchedAt: 0, retryAt: 0 };
+
+// The catalog is also kept in the data center's cache, shared by every copy
+// of the Worker there. A crawler spreads its requests over many copies, and
+// without this each new copy asked Square for the whole catalog again: that
+// spent CPU, ran into Square's rate limit, and got 403s back during bursts.
+const SHARED_KEY_PATH = "/__internal/square-catalog";
+// If Square fails, the last good catalog keeps the shop open this long.
+const STALE_SECONDS = 30 * 60;
+// After a failed read, wait this long before asking Square again.
+const RETRY_SECONDS = 30;
+
+function sharedCache() {
+  return typeof caches !== "undefined" && caches.default ? caches.default : null;
+}
+
+function sharedKey(cfg) {
+  return new Request(new URL(SHARED_KEY_PATH, cfg.siteUrl || "https://skinbylauralo.com").toString());
+}
+
+async function readShared(cfg) {
+  const cache = sharedCache();
+  if (!cache) return null;
+  try {
+    const response = await cache.match(sharedKey(cfg));
+    if (!response) return null;
+    const entry = await response.json();
+    return Array.isArray(entry?.products) && Number.isFinite(entry.fetchedAt) ? entry : null;
+  } catch (error) {
+    console.error("Reading the shared catalog failed:", error.message);
+    return null;
+  }
+}
+
+async function writeShared(cfg, entry) {
+  const cache = sharedCache();
+  if (!cache) return;
+  try {
+    await cache.put(sharedKey(cfg), new Response(JSON.stringify(entry), {
+      headers: { "content-type": "application/json", "cache-control": `max-age=${STALE_SECONDS}` },
+    }));
+  } catch (error) {
+    console.error("Saving the shared catalog failed:", error.message);
+  }
+}
+
+function remember(products, fetchedAt, cfg, now) {
+  memo = { expires: fetchedAt + cfg.catalogTtlSeconds * 1000, products, fetchedAt, retryAt: 0 };
+  if (memo.expires < now) memo.expires = now + RETRY_SECONDS * 1000;
+}
 
 /**
  * The catalog, cached for cfg.catalogTtlSeconds. Treatment packages are left
@@ -473,8 +522,42 @@ export async function getCatalog(env, cfg, { force = false, includePackages = fa
 
 async function loadAll(env, cfg, { force, at }) {
   const now = Date.now();
-  if (!force && !at && memo.products && now < memo.expires) return memo.products;
+  const cached = cfg.catalogTtlSeconds > 0 && !at;
+  if (!force && cached && memo.products && (now < memo.expires || now < memo.retryAt)) return memo.products;
+  // Square just failed and there is nothing to fall back on: don't ask again yet.
+  if (!force && cached && now < memo.retryAt) throw new Error("Square catalog read failed moments ago; waiting before retrying");
 
+  let shared = null;
+  if (!force && cached) {
+    shared = await readShared(cfg);
+    if (shared && now - shared.fetchedAt < cfg.catalogTtlSeconds * 1000) {
+      remember(shared.products, shared.fetchedAt, cfg, now);
+      return shared.products;
+    }
+  }
+
+  // The newest good catalog this copy can fall back on if Square fails.
+  const fallback = [memo.products && memo, shared].filter(Boolean)
+    .filter((entry) => now - entry.fetchedAt < STALE_SECONDS * 1000)
+    .sort((a, b) => b.fetchedAt - a.fetchedAt)[0];
+
+  try {
+    const products = await fetchCatalog(env, cfg, { force, at });
+    if (cached) {
+      remember(products, now, cfg, now);
+      await writeShared(cfg, { fetchedAt: now, products });
+    }
+    return products;
+  } catch (error) {
+    if (cached && !fallback) memo = { expires: 0, products: null, fetchedAt: 0, retryAt: now + RETRY_SECONDS * 1000 };
+    if (!cached || !fallback) throw error;
+    console.error("Square catalog read failed, showing the last good catalog:", error.message);
+    memo = { ...memo, products: fallback.products, fetchedAt: fallback.fetchedAt, expires: 0, retryAt: now + RETRY_SECONDS * 1000 };
+    return fallback.products;
+  }
+}
+
+async function fetchCatalog(env, cfg, { force, at }) {
   const raw = await fetchAllItems(env);
 
   const trackedIds = [];
@@ -520,9 +603,6 @@ async function loadAll(env, cfg, { force, at }) {
   const bestSellerSlugs = topSellerSlugs(products, salesRank, BEST_SELLER_BADGE_COUNT);
   for (const product of products) product.bestSeller = bestSellerSlugs.has(product.slug);
 
-  if (cfg.catalogTtlSeconds > 0 && !at) {
-    memo = { expires: now + cfg.catalogTtlSeconds * 1000, products };
-  }
   return products;
 }
 
