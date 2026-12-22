@@ -37,6 +37,9 @@ import { handleResendWebhook } from "./admin/campaigns/webhook.js";
 import { runScheduled } from "./admin/campaigns/schedule.js";
 import { runNoteReminders } from "./admin/note-reminders.js";
 
+// Every page the storefront renders below. Anything else is a 404.
+const SITE_PAGE = /^\/(?:|routines(?:\/.*)?|ingredients(?:\/.*)?|shop(?:\/.*)?|product\/.+|product-category\/.*|black-friday|cart|thank-you|forms(?:\/.*)?|about|treatments|gallery|terms|privacy|sitemap\.xml)$/;
+
 const MAX_QTY = 10;
 const MAX_LINES = 50;
 
@@ -371,6 +374,13 @@ async function route(request, env, state) {
     // ------------------------------------------------------------- pages
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response("Method not allowed", { status: 405 });
+    }
+
+    // Bots probe for /.env, /wp-login.php and old WordPress pages all day.
+    // Answer those without reading the catalog, which costs more CPU than
+    // the rest of the page.
+    if (!SITE_PAGE.test(path)) {
+      return htmlResponse(page({ title: "Not found", body: notFoundPage(), cfg }), { status: 404 });
     }
 
     const canonical = `${cfg.siteUrl}${path === "/" ? "" : path}`;
