@@ -95,16 +95,33 @@ function redirect(location, status = 301) {
   return new Response(null, { status, headers: { location } });
 }
 
+// One split of each cached catalog, so every request in the cache window gets
+// the very same products array. Work keyed to that array (the ingredient
+// index behind every /ingredients page) is then done once per catalog
+// refresh instead of on every request, which kept those pages over the free
+// plan's CPU limit.
+const catalogSplits = new WeakMap();
+
+function splitCatalog(all, campaign) {
+  const key = campaign ? "campaign" : "regular";
+  let splits = catalogSplits.get(all);
+  if (!splits) catalogSplits.set(all, splits = {});
+  if (!splits[key]) {
+    const products = all.filter((product) => !product.promoPackage);
+    // The treatment package is only for sale while the campaign runs, even if
+    // its Square item is still visible afterwards.
+    const packages = campaign ? all.filter((product) => product.promoPackage) : [];
+    splits[key] = { products, packages, sellable: products.concat(packages), connected: true };
+  }
+  return splits[key];
+}
+
 /** Catalog read that degrades to an empty shop rather than an error page. */
 async function loadCatalog(env, cfg) {
   if (!isConfigured(env)) return { products: [], packages: [], sellable: [], connected: false };
   try {
     const all = await getCatalog(env, cfg, { includePackages: true, at: cfg.previewNow });
-    const products = all.filter((product) => !product.promoPackage);
-    // The treatment package is only for sale while the campaign runs, even if
-    // its Square item is still visible afterwards.
-    const packages = cfg.campaign ? all.filter((product) => product.promoPackage) : [];
-    return { products, packages, sellable: products.concat(packages), connected: true };
+    return splitCatalog(all, Boolean(cfg.campaign));
   } catch (error) {
     console.error("Square catalog read failed:", error.message);
     return { products: [], packages: [], sellable: [], connected: true, failed: true };
