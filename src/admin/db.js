@@ -99,25 +99,32 @@ export async function getStoredOrders(env, clientId) {
  * Replace a client's stored orders with a fresh copy from Square. One batch is
  * one transaction, so a failure leaves the previous copy untouched. A failure
  * here must not break the page the orders were just read for.
+ *
+ * One Square order can belong to two clients: Square's customer search finds
+ * an order through any customer on it, so a person with two Square customer
+ * records has the same orders under both. Orders are kept per client
+ * (migration 0015), and an order's lines are kept once and shared.
  */
 export async function replaceStoredOrders(env, clientId, orders) {
   try {
     const db = env.CLIENT_NOTES_DB;
+    const unique = [...new Map(orders.map((order) => [order.id, order])).values()];
     const statements = [
-      db.prepare("DELETE FROM client_order_lines WHERE order_id IN (SELECT order_id FROM client_orders WHERE client_id = ?)").bind(clientId),
       db.prepare("DELETE FROM client_orders WHERE client_id = ?").bind(clientId),
     ];
-    for (const group of chunks(orders, 19)) {
+    for (const group of chunks(unique, 19)) {
       statements.push(db.prepare(
         `INSERT INTO client_orders (order_id, client_id, ordered_at, total_cents, tip_cents) VALUES ${group.map(() => "(?, ?, ?, ?, ?)").join(", ")}`,
       ).bind(...group.flatMap((order) => [order.id, clientId, order.createdAt, order.totalCents, order.tipCents])));
     }
-    const lines = orders.flatMap((order) => order.lines.map((line) => ({ ...line, orderId: order.id })));
+    const lines = unique.flatMap((order) => order.lines.map((line) => ({ ...line, orderId: order.id })));
     for (const group of chunks(lines, 16)) {
       statements.push(db.prepare(
-        `INSERT INTO client_order_lines (order_id, line_uid, catalog_object_id, name, quantity, total_cents) VALUES ${group.map(() => "(?, ?, ?, ?, ?, ?)").join(", ")}`,
+        `INSERT OR REPLACE INTO client_order_lines (order_id, line_uid, catalog_object_id, name, quantity, total_cents) VALUES ${group.map(() => "(?, ?, ?, ?, ?, ?)").join(", ")}`,
       ).bind(...group.flatMap((line) => [line.orderId, line.uid, line.catalogObjectId, line.name, line.quantity, line.totalCents])));
     }
+    // Lines of orders no client holds any more.
+    statements.push(db.prepare("DELETE FROM client_order_lines WHERE order_id NOT IN (SELECT order_id FROM client_orders)"));
     statements.push(db.prepare(
       "INSERT INTO client_purchase_syncs (client_id, synced_at) VALUES (?, datetime('now')) ON CONFLICT (client_id) DO UPDATE SET synced_at = datetime('now')",
     ).bind(clientId));
