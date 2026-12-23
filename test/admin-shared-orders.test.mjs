@@ -56,7 +56,7 @@ const quiet = async (fn) => {
   return logged;
 };
 
-// ------------------------------------------------------ before migration 0014
+// ------------------------------------------------------ before migration 0015
 {
   const { env } = database(migrations);
   await replaceStoredOrders(env, "cA", [shared, onlyA]);
@@ -64,14 +64,14 @@ const quiet = async (fn) => {
   assert.match(logged.join("\n"), /UNIQUE constraint failed: client_orders\.order_id/, "the old schema can't hold a shared order");
   assert.equal(await getStoredOrders(env, "cB"), null, "so the second client never syncs");
   assert.equal((await getStoredOrders(env, "cA")).orders.length, 2, "and the first client is untouched");
-  console.log("PASS  without 0014, a shared order fails the second client's save (the bug, reproduced)");
+  console.log("PASS  without 0015, a shared order fails the second client's save (the bug, reproduced)");
 }
 
-// ------------------------------------------------------- after migration 0014
+// ------------------------------------------------------- after migration 0015
 {
   const { sqlite, env } = database(migrations);
   await replaceStoredOrders(env, "cA", [shared, onlyA]);
-  sqlite.exec(readFileSync(new URL("../migrations/0014_shared_client_orders.sql", import.meta.url), "utf8"));
+  sqlite.exec(readFileSync(new URL("../migrations/0015_shared_client_orders.sql", import.meta.url), "utf8"));
   assert.deepEqual((await getStoredOrders(env, "cA")).orders.map((o) => [o.id, o.lines.length]), [["SHARED", 2], ["ONLY_A", 1]],
     "the migration keeps the orders and lines already stored");
 
@@ -81,7 +81,7 @@ const quiet = async (fn) => {
   assert.deepEqual(b.orders.map((o) => [o.id, o.lines.map((l) => l.uid)]), [["SHARED", ["l1", "l2"]], ["ONLY_B", ["l4"]]]);
   const a = await getStoredOrders(env, "cA");
   assert.deepEqual(a.orders.map((o) => [o.id, o.lines.length]), [["SHARED", 2], ["ONLY_A", 1]], "the first client still has the shared order");
-  console.log("PASS  with 0014, both clients keep the shared order and its lines");
+  console.log("PASS  with 0015, both clients keep the shared order and its lines");
 
   // Refreshing one client must not take the shared lines from the other.
   await replaceStoredOrders(env, "cA", [onlyA]);
@@ -98,7 +98,7 @@ const quiet = async (fn) => {
   console.log("PASS  an order repeated in one answer from Square is saved once");
 }
 
-// --------------------------------- the new code still works before 0014 runs
+// --------------------------------- the new code still works before 0015 runs
 {
   const { env } = database(migrations);
   const logged = await quiet(() => replaceStoredOrders(env, "cA", [shared, onlyA]));

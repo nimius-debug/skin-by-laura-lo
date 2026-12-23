@@ -103,7 +103,7 @@ export async function getStoredOrders(env, clientId) {
  * One Square order can belong to two clients: Square's customer search finds
  * an order through any customer on it, so a person with two Square customer
  * records has the same orders under both. Orders are kept per client
- * (migration 0014), and an order's lines are kept once and shared.
+ * (migration 0015), and an order's lines are kept once and shared.
  */
 export async function replaceStoredOrders(env, clientId, orders) {
   try {
