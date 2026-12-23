@@ -14,17 +14,18 @@ function fakeDb() {
   const state = { orders: [], lines: [], syncs: new Map(), syncedAtText: "2026-10-12 10:00:00", statementCount: 0, maxParams: 0 };
   const exec = (sql, args) => {
     state.maxParams = Math.max(state.maxParams, args.length);
-    if (sql.startsWith("DELETE FROM client_order_lines")) {
-      const ids = new Set(state.orders.filter((o) => o.client_id === args[0]).map((o) => o.order_id));
-      state.lines = state.lines.filter((l) => !ids.has(l.order_id));
+    if (sql.startsWith("DELETE FROM client_order_lines WHERE order_id NOT IN")) {
+      const held = new Set(state.orders.map((o) => o.order_id));
+      state.lines = state.lines.filter((l) => held.has(l.order_id));
     } else if (sql.startsWith("DELETE FROM client_orders")) {
       state.orders = state.orders.filter((o) => o.client_id !== args[0]);
     } else if (sql.startsWith("INSERT INTO client_orders")) {
       for (let i = 0; i < args.length; i += 5) {
         state.orders.push({ order_id: args[i], client_id: args[i + 1], ordered_at: args[i + 2], total_cents: args[i + 3], tip_cents: args[i + 4] });
       }
-    } else if (sql.startsWith("INSERT INTO client_order_lines")) {
+    } else if (sql.startsWith("INSERT OR REPLACE INTO client_order_lines")) {
       for (let i = 0; i < args.length; i += 6) {
+        state.lines = state.lines.filter((l) => !(l.order_id === args[i] && l.line_uid === args[i + 1]));
         state.lines.push({ order_id: args[i], line_uid: args[i + 1], catalog_object_id: args[i + 2], name: args[i + 3], quantity: args[i + 4], total_cents: args[i + 5] });
       }
     } else if (sql.startsWith("INSERT INTO client_purchase_syncs")) {
